@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_purchaseorder_document_extends" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//t[@t-set='address']" position="replace">
+            <t t-set="address">
+                <div t-if="o.company_id">
+                    <div t-field="o.company_id.partner_id" style="font-size:18px;font-family:sans-serif"
+                        t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>
+                </div>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='o.dest_address_id']" position="after">
+            <t t-if="o.company_id">
+                <t t-set="information_block">
+                    <strong style="font-size:18px;font-family:sans-serif">Kepada YTH:</strong>
+                    <div t-field="o.partner_id" style="font-size:18px;font-family:sans-serif"
+                    t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
+                    <p t-if="o.partner_id.vat"><t t-esc="o.company_id.country_id.vat_label or 'Tax ID'"/>: <span t-field="o.partner_id.vat"/></p>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//h2[1]" position="replace">
+        </xpath>
+        <xpath expr="//h2[2]" position="replace">
+            <h3 style="font-family:sans-serif;text-align:center" t-if="o.state in ['sent', 'to approve', 'purchase', 'done']">Purchase Order <br/><span t-field="o.name"/></h3>
+        </xpath>
+        <xpath expr="//div[@t-if='o.user_id']" position="before">
+            <div t-if="o.x_fpb_id" class="col-3 bm-2" style="font-size:18px;font-family:sans-serif">
+                <strong>FPB Number:</strong>
+                <p t-field="o.x_fpb_id" class="m-0"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[@t-if='o.user_id']" position="replace">
+            <div t-if="o.user_id" class="col-3 bm-2" style="font-size:18px;font-family:sans-serif">
+                <strong>Kurs/Rate:</strong>
+                <p>RP  (  <span t-esc="'{0:,.2f}'.format(o.company_id.currency_id.rate)" class="m-0"/>  )</p>
+            </div>
+        </xpath>
+        <xpath expr="//div[@t-if='o.date_order']" position="replace">
+            <div t-if="o.date_order" class="col-3 bm-2" style="font-size:18px;font-family:sans-serif">
+                <strong>Order Date:</strong>
+                <p t-field="o.x_date_order_parse" class="m-0"/>
+            </div>
+        </xpath>
+        <xpath expr="//table" position="replace">
+            <style>
+                .table td,
+                .table>tbody>tr>td,
+                .table>tbody>tr>th,
+                .table>thead>tr>td,
+                .table>thead>tr>th {
+                    padding: 3px !important;
+                }
+            </style>
+            <table class="table table-bordered o_main_table" style="font-size:18px;font-family:sans-serif">
+                <thead>
+                    <tr>
+                        <th name="th_no"><strong>No</strong></th>
+                        <th name="th_product"><strong>Product</strong></th>
+                        <th name="th_quantity" class="text-right"><strong>Qty</strong></th>
+                        <th name="th_uom" class="text-center"><strong>UOM</strong></th>
+                        <th name="th_price_unit" class="text-right"><strong>Price(Rp)</strong></th>
+                        <th name="th_taxes"><strong>Taxes</strong></th>
+                        <th name="th_disc_percentage"><strong>Disc(%)</strong></th>
+                        <th name="th_disc_amount"><strong>Disc(Rp)</strong></th>
+                        <th name="th_amount" class="text-right"><strong>Amount(Rp)</strong></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="current_subtotal" t-value="0"/>
+                    <t t-set="no" t-value="1"/>
+                    <t t-foreach="o.order_line" t-as="line">
+                        <p style="page-break-inside: avoid;"/>
+                        <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal" groups="account.group_show_line_subtotals_tax_excluded"/>
+                        <t t-set="current_subtotal" t-value="current_subtotal + line.price_total" groups="account.group_show_line_subtotals_tax_included"/>
+
+                        <tr t-att-class="'bg-200 font-weight-bold o_line_section' if line.display_type == 'line_section' else 'font-italic o_line_note' if line.display_type == 'line_note' else ''">
+                            <t t-if="not line.display_type">
+                                <td class="text-left">
+                                    <span t-esc="no"/>
+                                </td>
+                                <td class="text-left">
+                                    <span t-field="line.product_id"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-field="line.product_qty"/>
+                                </td>
+
+                                <td class="text-center">
+                                    <span t-field="line.product_uom.name"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-field="line.price_unit"/>
+                                </td>
+                                <td name="td_taxes">
+                                    <span t-esc="', '.join(map(lambda x: x.name, line.taxes_id))"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-field="line.x_disc_percentage"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-field="line.x_disc_amount"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-esc="'{0:,.2f}'.format(line.price_subtotal)"/>
+                                </td>
+                            </t>
+                            <t t-if="line.display_type == 'line_section'">
+                                <td colspan="99" id="section">
+                                    <span t-field="line.name"/>
+                                </td>
+                                <t t-set="current_section" t-value="line"/>
+                                <t t-set="current_subtotal" t-value="0"/>
+                            </t>
+                            <t t-if="line.display_type == 'line_note'">
+                                <td colspan="99" id="note">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <t t-set="no" t-value="no + 1"/>
+                        <t t-if="current_section and (line_last or o.order_line[line_index+1].display_type == 'line_section')">
+                            <tr class="is-subtotal text-right">
+                                <td colspan="99" id="subtotal">
+                                    <strong class="mr16">Subtotal</strong>
+                                    <span
+                                        t-esc="current_subtotal"
+                                    />
+                                </td>
+                            </tr>
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+        </xpath>
+        <xpath expr="//div[@id='total']" position="replace">
+            <div style="page-break-inside:avoid">
+                <div id="total" class="row justify-content-end" >
+                    <div class="col-8">
+                        <table style="font-size:14px;font-family:sans-serif">
+                            <tr>
+                                <td style="min-width:150px"><strong>Ongkos Kirim</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><strong><span t-field="o.x_shipping_cost"
+                                                    t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></strong></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>Keterangan</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><span t-field="o.x_fpb_id.note"/></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>Syarat Pembayaran</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><span t-field="o.payment_term_id"/></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>Pengiriman</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><span>Max </span><span t-field="o.x_shipping_term"/><span> Days</span></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>Alamat Tagihan</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><span t-field="o.x_fpb_id.billing_address"
+                                          t-options='{"widget": "contact", "fields": ["address", "phone"], "no_marker": True, "phone_icons": True}'/></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>Alamat Kirim</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td>
+                                    <div t-if="o.picking_type_id and o.picking_type_id.warehouse_id">
+                                        <span t-field="o.picking_type_id.warehouse_id.partner_id"
+                                              t-options='{"widget": "contact", "fields": ["address", "phone"], "no_marker": True, "phone_icons": True}'/>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-4">
+                        <table class="table table-sm" style="font-size:18px;font-family:sans-serif">
+                            <tr class="border-black">
+                                <td name="td_subtotal_label"><strong>Subtotal</strong></td>
+                                <td class="text-right">
+                                    <span t-esc="o.currency_id.symbol +' '+ '{0:,.2f}'.format(o.amount_untaxed)" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPN</td>
+                                <td class="text-right">
+                                    <span t-esc="o.currency_id.symbol +' '+ '{0:,.2f}'.format(o.x_price_ppn)" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPH</td>
+                                <td class="text-right">
+                                    <span t-esc="o.currency_id.symbol +' '+ '{0:,.2f}'.format(o.x_price_pph)" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPN 1%</td>
+                                <td class="text-right">
+                                    <span t-esc="o.currency_id.symbol +' '+ '{0:,.2f}'.format(o.x_price_tax_shipping)" />
+                                </td>
+                            </tr>
+                            <tr class="border-black o_total">
+                                <td name="td_amount_total_label"><strong>Total</strong></td>
+                                <td class="text-right">
+                                    <span t-esc="o.currency_id.symbol +' '+ '{0:,.2f}'.format(o.amount_total)" />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <table width="100%" style="font-size:16px;font-family:sans-serif">
+                    <tr>
+                        <td><center>Disetujui,</center></td>
+                        <td><center>Hormat Kami,</center></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td><center>(.....................................)</center></td>
+                        <td><center>(.....................................)</center></td>
+                    </tr>
+                </table>
+                <br/>
+                <table width="100%" style="font-size:13px;font-family:sans-serif">
+                    <tr>
+                        <td width="5%"><left><b><u>NB:</u></b></left></td>
+                        <td>
+                            <left>
+                                1. FAKTUR / PENAGIHAN HARAP DILAMPIRKAN SURAT JALAN DAN PO ASLI / COPY<br/>
+                                2. NAMA DAN NOMOR PO PADA SURAT JALAN WAJIB DITULIS SESUAI DENGAN KOP PADA PO<br/>
+                                3. TUKAR FAKTUR SENIN DAN RABU, DI PUSAT NIAGA TERPADU BLOK FF NO.8AE DENGAN STAFF PURCHASING,
+                                FAKTUR PAJAK DISERAHKAN PALING LAMBAT TGL 5 BULAN BERIKUTNYA<br/>
+                                4. PEMBAYARAN SELASA DAN JUMAT MULAI DARI 09.00 - 14.00<br/>
+                                5. UNTUK PAYMENT VIA TRANSFER / GIRO HARAP DICANTUMKAN PADA INVOICE<br/>
+                                6. PENGIRIMAN BARANG PALING LAMBAT JAM 15.00 (SENIN-JUMAT)<br/>
+                                7. HARAP DI FAX KEMBALI UNTUK KONFIRMASI (021 292029087)
+                            </left>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_purchasequotation_document_extends" inherit_id="purchase.report_purchasequotation_document">
+        <xpath expr="//table" position="replace">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th name="th_product"><strong>Product</strong></th>
+<!--                        <th name="th_description"><strong>Description</strong></th>-->
+                        <th name="th_expected_date" class="text-center"><strong>Expected Date</strong></th>
+                        <th name="th_quantity" class="text-right"><strong>Qty</strong></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="o.order_line" t-as="order_line">
+                        <tr t-att-class="'bg-200 font-weight-bold o_line_section' if order_line.display_type == 'line_section' else 'font-italic o_line_note' if order_line.display_type == 'line_note' else ''">
+                            <t t-if="not order_line.display_type">
+                                <td class="text-left">
+                                    <span t-field="order_line.product_id"/>
+                                </td>
+<!--                                <td id="product">-->
+<!--                                    <span t-field="order_line.name"/>-->
+<!--                                </td>-->
+                                <td class="text-center">
+                                    <span t-field="order_line.x_date_planned_parse"/>
+                                </td>
+                                <td class="text-right">
+                                    <span t-field="order_line.product_qty"/>
+                                    <span t-field="order_line.product_uom" groups="uom.group_uom"/>
+                                </td>
+                            </t>
+                            <t t-else="">
+                                <td colspan="99" id="section">
+                                    <span t-field="order_line.name"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </xpath>
+    </template>
+
+    <template id="external_layout_standard" inherit_id="web.external_layout_standard">
+        <xpath expr="//div[@t-attf-class='article o_report_layout_standard o_company_#{company.id}_layout']" position="replace">
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout"  t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div>
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-raw="0"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[@t-attf-class='header o_company_#{company.id}_layout']" position="replace">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <span style="font-size:18px;font-family:sans-serif;text-align:center" t-field="company.name"/>
+                    </div>
+<!--                    <div class="col-9 text-right" style="margin-top:22px;" t-field="company.report_header" name="moto"/>-->
+                </div>
+                <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[@t-attf-class='footer o_standard_footer o_company_#{company.id}_layout']" position="replace">
+<!--            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">-->
+<!--                <div class="text-center" style="border-top: 1px solid black;">-->
+<!--                    <div t-if="report_type == 'pdf'" class="text-muted">-->
+<!--                        Page: <span class="page"/> / <span class="topage"/>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+        </xpath>
+    </template>
+</odoo>

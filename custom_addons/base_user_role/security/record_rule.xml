@@ -1,0 +1,7 @@
+<odoo>
+    <record id="restrict_menu_user_role" model="ir.rule">
+        <field name="name">Restrict Menu from User Role</field>
+        <field ref="base.model_ir_ui_menu" name="model_id"/>
+        <field name="domain_force">[('restrict_role_ids', 'not in', user.role_ids.ids)]</field>
+    </record>
+</odoo>

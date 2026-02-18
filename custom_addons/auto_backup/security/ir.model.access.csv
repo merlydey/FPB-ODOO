@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+admin_access, db_backup admin access,model_db_backup,base.group_no_one,1,1,1,1
+admin_security_rule, Model db_backup admin access,model_db_backup,auto_backup.group_manager,1,1,1,1
+backup_history, Model db_backup history access,model_db_backup_history,auto_backup.group_manager,1,1,1,0
+backup_history_admin, Model db_backup history admin access,model_db_backup_history,base.group_erp_manager,1,1,1,1

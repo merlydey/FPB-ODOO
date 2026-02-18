@@ -1,0 +1,88 @@
+<odoo>
+
+    <!-- ========================= -->
+    <!-- FPB RESTRICTION -->
+    <!-- ========================= -->
+
+    <!-- ADMIN FULL ACCESS -->
+    <record id="fpb_rule_admin"
+            model="ir.rule">
+
+        <field name="name">FPB Admin Full Access</field>
+
+        <field name="model_id"
+               ref="purchase_extends.model_purchase_order_fpb"/>
+
+        <field name="domain_force">
+            [(1,'=',1)]
+        </field>
+
+        <field name="groups"
+               eval="[(4, ref('base.group_system'))]"/>
+
+    </record>
+
+
+    <!-- USER RESTRICTED -->
+    <record id="fpb_rule_user"
+            model="ir.rule">
+
+        <field name="name">FPB User Restriction</field>
+
+        <field name="model_id"
+               ref="purchase_extends.model_purchase_order_fpb"/>
+
+        <field name="domain_force">
+            [('category','in',user.fpb_category_ids.ids)]
+        </field>
+
+        <field name="groups"
+               eval="[(4, ref('base.group_user'))]"/>
+
+    </record>
+
+
+    <!-- ========================= -->
+    <!-- RFQ & PURCHASE ORDER -->
+    <!-- ========================= -->
+
+    <!-- ADMIN FULL ACCESS -->
+    <record id="po_rule_admin"
+            model="ir.rule">
+
+        <field name="name">PO Admin Full Access</field>
+
+        <field name="model_id"
+               ref="purchase.model_purchase_order"/>
+
+        <field name="domain_force">
+            [(1,'=',1)]
+        </field>
+
+        <field name="groups"
+               eval="[(4, ref('base.group_system'))]"/>
+
+    </record>
+
+
+    <!-- USER RESTRICTED -->
+    <record id="po_rule_user"
+            model="ir.rule">
+
+        <field name="name">PO User Restriction</field>
+
+        <field name="model_id"
+               ref="purchase.model_purchase_order"/>
+
+        <field name="domain_force">
+
+            [('x_fpb_id.category','in',user.fpb_category_ids.ids)]
+
+        </field>
+
+        <field name="groups"
+               eval="[(4, ref('base.group_user'))]"/>
+
+    </record>
+
+</odoo>

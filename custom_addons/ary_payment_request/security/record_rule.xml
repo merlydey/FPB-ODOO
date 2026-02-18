@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!--    MULTI COMPANY EFPEBE    -->
+        <record id="record_rule_multi_company_payment_request" model="ir.rule">
+            <field name="name">Payment Request multi-company</field>
+            <field ref="model_payment_request" name="model_id"/>
+            <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="record_rule_multi_company_payment_request_detail" model="ir.rule">
+            <field name="name">Payment Request Line multi-company</field>
+            <field ref="model_payment_request" name="model_id"/>
+            <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+    </data>
+</odoo>

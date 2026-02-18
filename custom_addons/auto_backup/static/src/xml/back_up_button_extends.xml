@@ -1,0 +1,9 @@
+<templates>
+    <t t-extend="ListView.buttons">
+        <t t-jquery="button.o_list_export_xlsx" t-operation="after">
+            <button name="o_button_backup_data" type="button" t-if='widget.modelName == "db.backup.history"' class="btn btn-secondary fa fa-database o_button_backup_data" title="Backup Data" aria-label="Backup Data">
+<!--                Backup Data-->
+            </button>
+        </t>
+    </t>
+</templates>

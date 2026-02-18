@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id='action_res_partner' model='ir.actions.act_window'>
+        <field name="name">Partner</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Create and manage partner that will connect to the system.
+          </p><p>
+            You can add many partner in system.
+          </p>
+        </field>
+        </record>
+        <menuitem action="action_res_partner" parent="base.menu_users" id="menu_action_res_partner" sequence="2" groups="base.group_no_one"/>
+    </data>
+</odoo>

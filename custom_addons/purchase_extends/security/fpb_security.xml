@@ -1,0 +1,21 @@
+<odoo>
+
+    <record id="fpb_rule"
+            model="ir.rule">
+
+        <field name="name">
+            FPB Restriction by Category
+        </field>
+
+        <field name="model_id"
+               ref="purchase_extends.model_purchase_order_fpb"/>
+
+        <field name="domain_force">
+
+            [('category','in',user.fpb_category_ids.ids)]
+
+        </field>
+
+    </record>
+
+</odoo>

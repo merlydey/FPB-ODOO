@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_account_payment_register_non_bill_form" model="ir.ui.view">
+            <field name="name">account.payment.register.non.bill.form</field>
+            <field name="model">account.payment.register.non.bill</field>
+            <field name="arch" type="xml">
+                <form string="Register Payment">
+                    <!-- Invisible fields -->
+                    <field name="partner_id" invisible="1" force_save="1"/>
+                    <field name="journal_ids" invisible="1"/>
+                    <field name="payment_date" invisible="1"/>
+                    <field name="amount" invisible="1"/>
+                    <field name="communication" invisible="1"/>
+                    <field name="journal_id" invisible="1"/>
+                    <field name="partner_bank_id" invisible="1"/>
+                    <field name="payment_request_id" invisible="1"/>
+                    <field name="payment_method" invisible="1"/>
+
+                    <group>
+                        <group name="group1">
+                            <field name="journal_id" widget="selection" required="1" string="Payment Account" domain="[('id', 'in', journal_ids)]"/>
+                        </group>
+                        <group name="group2">
+                            <field name="amount" readonly="1"/>
+                            <field name="due_date" readonly="1"/>
+                            <field name="payment_date" required="1" string="Realization Date"/>
+                            <field name="x_payment_proof_number" required="1"/>
+                            <field name="communication" readonly="1"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Create Payment" name="action_create_payments" type="object" class="oe_highlight"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

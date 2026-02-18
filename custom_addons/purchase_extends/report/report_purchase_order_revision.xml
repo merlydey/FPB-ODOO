@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_purchaseorder_revision_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+            <t t-set="address">
+                <strong style="font-size:16px">Kepada YTH:</strong>
+                <div t-field="o.partner_id" style="font-size:15px"
+                     t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
+                <p t-if="o.partner_id.vat"><t t-esc="o.company_id.country_id.vat_label or 'Tax ID'"/>: <span
+                        t-field="o.partner_id.vat"/></p>
+            </t>
+            <t t-if="o.dest_address_id">
+                <t t-set="information_block">
+                    <strong>Shipping address:</strong>
+                    <div t-if="o.dest_address_id">
+                        <div t-field="o.dest_address_id"
+                             t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'
+                             name="purchase_shipping_address"/>
+                    </div>
+
+                </t>
+            </t>
+            <t t-if="o.company_id">
+                <t t-set="information_block">
+                    <div t-if="o.company_id">
+                        <div t-field="o.company_id.partner_id" style="font-size:15px"
+                             t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'
+                             name="purchase_shipping_address"/>
+                    </div>
+                </t>
+            </t>
+
+            <div class="page">
+                <div class="oe_structure"/>
+
+                <h2 t-if="o.state == 'draft'">Request for Quotation #<span t-field="o.name"/></h2>
+                <h2 t-if="o.state in ['sent', 'to approve']">Purchase Order #<span t-field="o.name"/> - R1</h2>
+                <h2 t-if="o.state in ['purchase', 'done']">Purchase Order #<span t-field="o.name"/>- R1</h2>
+                <h2 t-if="o.state == 'cancel'">Cancelled Purchase Order #<span t-field="o.name"/>- R1</h2>
+
+                <div id="informations" class="row mt32 mb32">
+                    <div t-if="o.x_fpb_id" class="col-3 bm-2">
+                        <strong>FPB Number:</strong>
+                        <p t-field="o.x_fpb_id" class="m-0"/>
+                    </div>
+                    <div t-if="o.user_id" class="col-3 bm-2">
+                        <strong>Purchase Representative:</strong>
+                        <p t-field="o.user_id" class="m-0"/>
+                    </div>
+                    <div t-if="o.partner_ref" class="col-3 bm-2">
+                        <strong>Your Order Reference:</strong>
+                        <p t-field="o.partner_ref" class="m-0"/>
+                    </div>
+                    <div t-if="o.date_order" class="col-3 bm-2">
+                        <strong>Order Date:</strong>
+                        <p t-field="o.x_date_order_parse" class="m-0"/>
+                    </div>
+                </div>
+
+                <style>
+                    .table td,
+                    .table>tbody>tr>td,
+                    .table>tbody>tr>th,
+                    .table>thead>tr>td,
+                    .table>thead>tr>th {
+                    padding: 3px !important;
+                    }
+                </style>
+                <table class="table table-bordered o_main_table">
+                    <thead>
+                        <tr>
+                            <th name="th_no"><strong style="font-size:13px">No</strong></th>
+                            <th name="th_product"><strong style="font-size:13px">Product</strong></th>
+                            <!--                        <th name="th_description"><strong>Description</strong></th>-->
+<!--                            <th name="th_date_req" class="text-center"><strong style="font-size:13px">Date-->
+<!--                                Req.</strong></th>-->
+                            <th name="th_quantity" class="text-right"><strong style="font-size:13px">Qty</strong></th>
+                            <th name="th_quantity" class="text-right"><strong style="font-size:13px">Qty
+                                Received</strong></th>
+                            <th name="th_price_unit" class="text-right"><strong style="font-size:13px">
+                                Price(Rp)</strong></th>
+                            <th name="th_taxes"><strong style="font-size:13px">Taxes</strong></th>
+                            <th name="th_disc_percentage"><strong style="font-size:13px">Disc(%)</strong></th>
+                            <th name="th_disc_amount"><strong style="font-size:13px">Disc(Rp)</strong></th>
+                            <th name="th_amount" class="text-right"><strong style="font-size:13px">Amount(Rp)</strong></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="current_subtotal" t-value="0"/>
+                        <t t-set="exlude_nonreceived_total" t-value="0"/>
+                        <t t-set="no" t-value="1"/>
+                        <t t-foreach="o.order_line" t-as="line">
+                            <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal"
+                               groups="account.group_show_line_subtotals_tax_excluded"/>
+                            <t t-set="current_subtotal" t-value="current_subtotal + line.price_total"
+                               groups="account.group_show_line_subtotals_tax_included"/>
+
+                            <tr t-att-class="'bg-200 font-weight-bold o_line_section' if line.display_type == 'line_section' else 'font-italic o_line_note' if line.display_type == 'line_note' else ''">
+                                <t t-if="not line.display_type and line.qty_received != 0">
+                                    <t t-set="exlude_nonreceived_total" t-value="exlude_nonreceived_total + line.price_subtotal"/>
+                                    <td class="text-left">
+                                        <span style="font-size:13px" t-esc="no"/>
+                                    </td>
+                                    <td class="text-left">
+                                        <span style="font-size:13px" t-field="line.product_id"/>
+                                    </td>
+                                    <!--                                <td id="product">-->
+                                    <!--                                    <span t-field="line.name"/>-->
+                                    <!--                                </td>-->
+<!--                                    <td class="text-center">-->
+<!--                                        <span style="font-size:13px" t-field="line.x_date_planned_parse"/>-->
+<!--                                    </td>-->
+                                    <td class="text-right">
+                                        <span style="font-size:13px" t-field="line.product_qty"/>
+                                        <span style="font-size:13px" t-field="line.product_uom.name"
+                                              groups="uom.group_uom"/>
+                                    </td>
+                                    <td class="text-center">
+                                        <span style="font-size:13px" t-field="line.qty_received"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span style="font-size:13px" t-field="line.price_unit"/>
+                                    </td>
+                                    <td name="td_taxes">
+                                        <span style="font-size:13px"
+                                              t-esc="', '.join(map(lambda x: x.name, line.taxes_id))"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span style="font-size:13px" t-field="line.x_disc_percentage"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span style="font-size:13px" t-field="line.x_disc_amount"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span style="font-size:13px" t-esc="'{0:,.2f}'.format(line.price_subtotal)"/>
+                                    </td>
+                                    <t t-set="no" t-value="no + 1"/>
+                                </t>
+                                <t t-if="line.display_type == 'line_section'">
+                                    <td colspan="99" id="section">
+                                        <span style="font-size:13px" t-field="line.name"/>
+                                    </td>
+                                    <t t-set="current_section" t-value="line"/>
+                                    <t t-set="current_subtotal" t-value="0"/>
+                                </t>
+                                <t t-if="line.display_type == 'line_note'">
+                                    <td colspan="99" id="note">
+                                        <span t-field="line.name"/>
+                                    </td>
+                                </t>
+                            </tr>
+                            <t t-if="current_section and (line_last or o.order_line[line_index+1].display_type == 'line_section')">
+                                <tr class="is-subtotal text-right">
+                                    <td colspan="99" id="subtotal">
+                                        <strong class="mr16">Subtotal</strong>
+                                        <span style="font-size:13px"
+                                              t-esc="current_subtotal"
+                                        />
+                                    </td>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                </table>
+
+
+                <div id="total" class="row justify-content-end">
+                    <div class="col-4">
+                        <table class="table table-sm">
+                            <tr class="border-black">
+                                <td name="td_subtotal_label"><strong>Subtotal</strong></td>
+                                <td class="text-right">
+                                    <span t-esc="exlude_nonreceived_total"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPn</td>
+                                <td class="text-right">
+                                    <span t-field="o.received_ppn"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPh</td>
+                                <td class="text-right">
+                                    <span t-field="o.received_pph"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPn 1%</td>
+                                <td class="text-right">
+                                    <span t-field="o.received_price_tax_shipping"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr class="border-black o_total">
+                                <td name="td_amount_total_label"><strong>Total</strong></td>
+                                <td class="text-right">
+                                    <span t-field="o.received_total"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <style>
+                    .table>tr>td{
+                    padding: 3px !important;
+                    }
+                </style>
+                <table>
+                    <tr>
+                        <td style="min-width:150px"><strong style="font-size:13px">Shipping Cost</strong></td>
+                        <td style="min-width:10px">:</td>
+                        <td><strong><span style="font-size:13px" t-field="o.x_shipping_cost"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></strong></td>
+                    </tr>
+                    <tr>
+                        <td style="min-width:150px"><strong style="font-size:13px">Note</strong></td>
+                        <td style="min-width:10px">:</td>
+                        <td><span style="font-size:13px" t-field="o.x_fpb_id.note"/></td>
+                    </tr>
+                    <tr>
+                        <td style="min-width:150px"><strong style="font-size:13px">Terms of Payment</strong></td>
+                        <td style="min-width:10px">:</td>
+                        <td><span style="font-size:13px" t-field="o.payment_term_id"/></td>
+                    </tr>
+                    <tr>
+                        <td style="min-width:150px"><strong style="font-size:13px">Terms of Shipping</strong></td>
+                        <td style="min-width:10px">:</td>
+                        <td><span style="font-size:13px">Max </span><span style="font-size:13px"
+                                                                          t-field="o.x_shipping_term"/><span
+                                style="font-size:13px"> Days</span></td>
+                    </tr>
+                    <tr>
+                        <td style="min-width:150px"><strong style="font-size:13px">Billing Address</strong></td>
+                        <td style="min-width:10px">:</td>
+                        <td><span style="font-size:13px" t-field="o.x_fpb_id.billing_address"
+                                  t-options='{"widget": "contact", "fields": ["address", "phone"], "no_marker": True, "phone_icons": True}'/></td>
+                    </tr>
+                    <tr>
+                        <td style="min-width:150px"><strong style="font-size:13px">Shipping Address</strong></td>
+                        <td style="min-width:10px">:</td>
+                        <td>
+                            <!--                        <t t-if="o.dest_address_id">-->
+                            <!--                            <div t-if="o.dest_address_id">-->
+                            <!--                                <span style="font-size:13px" t-field="o.dest_address_id"-->
+                            <!--                                      t-options='{"widget": "contact", "fields": ["address", "phone"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>-->
+                            <!--                            </div>-->
+                            <!--                        </t>-->
+                            <!--                        <t t-else="">-->
+                            <div t-if="o.picking_type_id and o.picking_type_id.warehouse_id">
+                                <span style="font-size:13px" t-field="o.picking_type_id.warehouse_id.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address", "phone"], "no_marker": True, "phone_icons": True}'/>
+                            </div>
+                            <!--                        </t>-->
+                        </td>
+                    </tr>
+                </table>
+                <br/>
+                <table width="100%">
+                    <tr>
+                        <td><center style="font-size:13px">Approved,</center></td>
+                        <td><center style="font-size:13px">Best Regard,</center></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td><center style="font-size:13px">
+                            (..........................................................)</center></td>
+                        <td><center style="font-size:13px">
+                            (..........................................................)</center></td>
+                    </tr>
+                </table>
+                <br/>
+                <table width="100%" style="font-size:11px">
+                    <tr>
+                        <td width="5%"><left><b><u>NB:</u></b></left></td>
+                        <td>
+                            <left>
+                                1. FAKTUR / PENAGIHAN HARAP DILAMPIRKAN SURAT JALAN DAN PO ASLI / COPY<br/>
+                                2. NAMA DAN NOMOR PO PADA SURAT JALAN WAJIB DITULIS SESUAI DENGAN KOP PADA PO<br/>
+                                3. TUKAR FAKTUR SENIN DAN RABU, DI PUSAT NIAGA TERPADU BLOK FF NO.8AE DENGAN STAFF
+                                PURCHASING,
+                                FAKTUR PAJAK DISERAHKAN PALING LAMBAT TGL 5 BULAN BERIKUTNYA<br/>
+                                4. PEMBAYARAN SELASA DAN JUMAT MULAI DARI 09.00 - 14.00<br/>
+                                5. UNTUK PAYMENT VIA TRANSFER / GIRO HARAP DICANTUMKAN PADA INVOICE<br/>
+                                6. PENGIRIMAN BARANG PALING LAMBAT JAM 15.00 (SENIN-JUMAT)<br/>
+                                7. HARAP DI FAX KEMBALI UNTUK KONFIRMASI (021 292029087)
+                            </left>
+                        </td>
+                    </tr>
+                </table>
+                <p t-field="o.notes"/>
+                <div class="oe_structure"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_purchaseorder_revision">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="purchase_extends.report_purchaseorder_revision_document" t-lang="o.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

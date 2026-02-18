@@ -1,0 +1,30 @@
+<odoo>
+
+    <record id="view_users_form_inherit_fpb"
+            model="ir.ui.view">
+
+        <field name="name">res.users.form.fpb.category</field>
+
+        <field name="model">res.users</field>
+
+        <field name="inherit_id"
+               ref="base.view_users_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="inside">
+
+                <group string="FPB Access">
+
+                    <field name="fpb_category_ids"
+                           widget="many2many_tags"/>
+
+                </group>
+
+            </xpath>
+
+        </field>
+
+    </record>
+
+</odoo>

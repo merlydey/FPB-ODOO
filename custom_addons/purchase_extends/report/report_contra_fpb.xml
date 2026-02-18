@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="template_report_contra_fpb">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <t t-set="o" t-value="o.with_context(lang=o.po_id.partner_id.lang)"/>
+                    <t t-set="partner"
+                       t-value="o.po_id.partner_id or False"/>
+                    <t t-if="partner" name="partner_header">
+                        <t t-set="address">
+                            <strong style="font-size:18px;font-family:sans-serif">Vendor:</strong>
+                            <div t-esc="partner" style="font-size:18px;font-family:sans-serif"
+                                 t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True}"/>
+                        </t>
+                    </t>
+                    <t t-if="o.po_id.company_id">
+                        <t t-set="information_block">
+                            <div t-if="o.po_id.company_id">
+                                <div t-field="o.po_id.company_id.partner_id" style="font-size:18px;font-family:sans-serif"
+                                     t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'
+                                     name="purchase_shipping_address"/>
+                            </div>
+                        </t>
+                    </t>
+
+                    <div class="page">
+                        <h4>
+                            <span style="font-family:sans-serif" t-field="o.no_contra_fpb"/>
+                        </h4>
+                        <h4 style="font-family:sans-serif">Contra FPB Details</h4>
+                        <table class="table table-sm" style="font-size:18px;font-family:sans-serif" name="contra_fpb_table">
+                            <thead>
+                                <tr>
+                                    <th name="th_sm_quantity"><strong>Barcode</strong></th>
+                                    <th name="th_sm_product"><strong>Contra Product</strong></th>
+                                    <th name="th_sm_quantity"><strong>Contra Qty</strong></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="lines" t-value="o.contra_details"/>
+                                <tr t-foreach="lines" t-as="rec">
+                                    <td>
+                                        <span t-field="rec.contra_product_barcode"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="rec.contra_product_id"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="rec.contra_product_qty"/>
+                                        <span t-field="rec.contra_product_uom"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h4 style="font-family:sans-serif">Replacement Product FPB Details</h4>
+                        <table class="table table-sm" style="font-size:18px;font-family:sans-serif" name="replace_fpb_table">
+                            <thead>
+                                <tr>
+                                    <th name="th_sm_quantity"><strong>Barcode</strong></th>
+                                    <th name="th_sm_product"><strong>Replacement Product</strong></th>
+                                    <th name="th_sm_quantity"><strong>Replacement Qty</strong></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="lines" t-value="o.replace_product_details"/>
+                                <tr t-foreach="lines" t-as="rec">
+                                    <td>
+                                        <span t-field="rec.replace_product_barcode"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="rec.replace_product_id"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="rec.replace_product_qty"/>
+                                        <span t-field="rec.replace_product_uom"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <template id="report_contra_fpb">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="purchase_extends.template_report_contra_fpb" t-lang="o.po_id.partner_id.lang"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

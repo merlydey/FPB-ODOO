@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="bill_vendor_form_inherit" model="ir.ui.view">
+            <field name="name">bill_vendor_form_inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_invoice_sent']" position="after">
+                    <field name="is_payment_request_done" invisible="1"/>
+                </xpath>
+
+                <xpath expr="//button[@name='action_register_payment']" position="before">
+                     <button name="action_payment_request"
+                             type="object"
+                             class="oe_highlight"
+                             attrs="{'invisible': ['|', '|', '|', ('state', '!=', 'posted'), ('payment_state', 'not in', ('not_paid', 'partial')), ('move_type', 'not in', ('in_invoice')), ('is_payment_request_done', '=', True)]}"
+                             context="{'dont_redirect_to_payments': True}"
+                             string="Payment Request"
+                             groups="ary_payment_request.group_payment_request_administrator,ary_payment_request.group_payment_request_user"/>
+                </xpath>
+
+                <xpath expr="//button[@name='action_register_payment']" position="attributes">
+                    <attribute name="attrs">{'invisible': ['|', '|',  ('state', '!=', 'posted'), ('payment_state', 'not in', ('not_paid', 'partial')), ('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt', 'in_refund'))]}</attribute>
+                </xpath>
+
+                <xpath expr="//button[@name='open_reconcile_view']" position="after">
+                    <button type="object" name="action_view_payment_request"
+                        class="oe_stat_button"
+                        icon="fa-pencil-square-o" attrs="{'invisible':[('x_request_payment_count', '=', 0)]}" groups="ary_payment_request.group_payment_request_administrator,ary_payment_request.group_payment_request_user,ary_payment_request.group_payment_request_user_readonly">
+                        <field name="x_request_payment_count" widget="statinfo" string="Payment Request"/>
+                    </button>
+                </xpath>
+
+                <xpath expr="//field[@name='discount']" position="after">
+                    <field name="discount_amount"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_create_payment_request" model="ir.actions.server">
+            <field name="name">Create Payment Request</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_payment_request()</field>
+        </record>
+    </data>
+</odoo>

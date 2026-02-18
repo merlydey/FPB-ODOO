@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.10.0.final using JasperReports Library version 6.10.0-unknown  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="NPP_Odoo" pageWidth="595" pageHeight="842" columnWidth="585" leftMargin="5" rightMargin="5" topMargin="5" bottomMargin="5" uuid="b4cf9fc7-6ae5-4552-b1bf-88438bf37ce0">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<queryString language="xPath">
+		<![CDATA[/data/record]]>
+	</queryString>
+	<field name="Payment_Request_Number-name" class="java.lang.String"/>
+	<field name="Created on-create_date" class="java.util.Date">
+		<fieldDescription><![CDATA[Created on-create_date]]></fieldDescription>
+	</field>
+	<field name="Nominal-amount" class="java.math.BigDecimal">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Nominal-amount"/>
+		<fieldDescription><![CDATA[Nominal-amount]]></fieldDescription>
+	</field>
+	<field name="Cost_Center-cost_center" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Cost_Center-cost_center"/>
+		<fieldDescription><![CDATA[Cost_Center-cost_center]]></fieldDescription>
+	</field>
+	<field name="Terbilang-counted" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Terbilang-counted"/>
+		<fieldDescription><![CDATA[Terbilang-counted]]></fieldDescription>
+	</field>
+	<field name="Vendor-vendor_name" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Vendor-vendor_name"/>
+		<fieldDescription><![CDATA[Vendor-vendor_name]]></fieldDescription>
+	</field>
+	<field name="Vendor_Address-vendor_address" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Vendor_Address-vendor_address"/>
+		<fieldDescription><![CDATA[Vendor_Address-vendor_address]]></fieldDescription>
+	</field>
+	<field name="Purchase_Order-purchase_order_number" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Purchase_Order-purchase_order_number"/>
+		<fieldDescription><![CDATA[Purchase_Order-purchase_order_number]]></fieldDescription>
+	</field>
+	<field name="Payment_For-payment_for" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Payment_For-payment_for"/>
+		<fieldDescription><![CDATA[Payment_For-payment_for]]></fieldDescription>
+	</field>
+	<field name="Payment_Date-payment_date" class="java.util.Date">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Payment_Date-payment_date"/>
+		<fieldDescription><![CDATA[Payment_Date-payment_date]]></fieldDescription>
+	</field>
+	<field name="Other_Information-other_information" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Other_Information-other_information"/>
+		<fieldDescription><![CDATA[Other_Information-other_information]]></fieldDescription>
+	</field>
+	<field name="Display_Name-display_name" class="java.lang.String">
+		<property name="net.sf.jasperreports.xpath.field.expression" value="Display_Name-display_name"/>
+		<fieldDescription><![CDATA[Display_Name-display_name]]></fieldDescription>
+	</field>
+	<field name="Payment_Type-payment_type" class="java.lang.String">
+		<fieldDescription><![CDATA[Payment_Type-payment_type]]></fieldDescription>
+	</field>
+	<field name="Purchase_Order_Date-purchase_order_date" class="java.lang.String">
+		<fieldDescription><![CDATA[Purchase_Order_Date-purchase_order_date]]></fieldDescription>
+	</field>
+	<field name="Picking_Number-picking_number" class="java.lang.String">
+		<fieldDescription><![CDATA[Picking_Number-picking_number]]></fieldDescription>
+	</field>
+	<field name="Picking_Date_Information-picking_date_information" class="java.lang.String">
+		<fieldDescription><![CDATA[Picking_Date_Information-picking_date_information]]></fieldDescription>
+	</field>
+	<field name="Rek_Bank-vendor_account_bank" class="java.lang.String">
+		<fieldDescription><![CDATA[Rek_Bank-vendor_account_bank]]></fieldDescription>
+	</field>
+	<field name="Bank_Name-vendor_bank_name" class="java.lang.String">
+		<fieldDescription><![CDATA[Bank_Name-vendor_bank_name]]></fieldDescription>
+	</field>
+	<field name="Account_Holder_Name-vendor_account_holder_name" class="java.lang.String">
+		<fieldDescription><![CDATA[Account_Holder_Name-vendor_account_holder_name]]></fieldDescription>
+	</field>
+	<field name="Branch-vendor_bank_branch_name" class="java.lang.String">
+		<fieldDescription><![CDATA[Branch-vendor_bank_branch_name]]></fieldDescription>
+	</field>
+	<field name="Detail-detail" class="java.lang.String">
+		<fieldDescription><![CDATA[Detail-detail]]></fieldDescription>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="386" splitType="Stretch">
+			<rectangle>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1" y="321" width="150" height="65" uuid="c2ac3aee-1799-46e0-a583-5038fdd68fe9">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Opaque" x="1" y="130" width="360" height="20" uuid="10849d50-e640-484c-bef8-500bd9af1bdc">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<textField>
+				<reportElement mode="Opaque" x="1" y="70" width="208" height="20" uuid="a2d2a12c-2934-422c-b171-985a1461e095"/>
+				<box leftPadding="3">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["COST CENTER: "+$F{Cost_Center-cost_center}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="21" y="326" width="111" height="24" uuid="48d65e67-99cb-4c17-b94d-2accc4aeae1f">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[DISETUJUI:]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="1" y="30" width="208" height="20" uuid="6d173601-8468-486b-88b8-5d594283d380"/>
+				<box leftPadding="3">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["NO NOTA: "+$F{Display_Name-display_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="377" y="50" width="203" height="20" uuid="059d9aa9-92c4-4ca0-8da1-8b3582eacab2"/>
+				<box leftPadding="3">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TGL. PEMBAYARAN: "+new SimpleDateFormat("dd MMM yyyy", new Locale("id","ID")).format($F{Payment_Date-payment_date})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="209" y="0" width="371" height="50" uuid="12f23b61-b3c6-41b4-805a-61455cfb54bb"/>
+				<box topPadding="3" leftPadding="3">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Top" markup="html">
+					<font fontName="SansSerif" size="11" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["HARAP DIBAYAR KEPADA<br>(NAMA/NAMA PERUSAHAAN) : "+$F{Vendor-vendor_name}+"<br>ALAMAT : "+$F{Vendor_Address-vendor_address}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="440" y="321" width="140" height="65" uuid="ce943c5f-baa0-4d68-9dd7-a5ff7d617971">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="461" y="326" width="102" height="24" uuid="04d68169-aced-448d-9779-36c1307485d3">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[PEMOHON:]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement mode="Opaque" x="209" y="50" width="169" height="40" uuid="7513a5c4-3c14-4058-9516-e6aea5bfaf88"/>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Opaque" x="1" y="90" width="579" height="40" uuid="7055170f-1600-41c9-a9bd-ca1c7fd1a0ec">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="151" y="321" width="139" height="65" uuid="938a5d20-55ff-42a5-b5ad-34257416487d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<staticText>
+				<reportElement mode="Transparent" x="21" y="130" width="178" height="20" uuid="04fb60a6-dd9b-47a6-beba-d32d614b9b55">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="3"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[UNTUK PEMBAYARAN:]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="1" y="50" width="208" height="20" uuid="9be58188-f35a-4625-b7d3-e724c65a5666"/>
+				<box leftPadding="3">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TANGGAL: "+new SimpleDateFormat("dd MMMM yyyy", new Locale("id","ID")).format($F{Created on-create_date})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="248" y="91" width="256" height="18" uuid="32ba2271-d67c-4c88-bc12-18d58a13de70">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[/VALAS:]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="378" y="70" width="202" height="20" uuid="7313c6c8-9529-4a4b-b8e4-9bff1aa5ae3b"/>
+				<box leftPadding="3">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TGL. CEK/GIRO:"]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Opaque" x="361" y="130" width="219" height="20" uuid="e1ff98d6-1608-4cfc-b174-c65f17c72437">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<staticText>
+				<reportElement mode="Transparent" x="231" y="72" width="56" height="15" uuid="947f25f1-1d72-4f7a-8ec3-a83af76965a7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[TUNAI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="212" y="50" width="75" height="20" uuid="896a3d7a-d300-4106-a0c7-39f42ab7965f"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[DIBAYAR
+DENGAN :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="311" y="53" width="66" height="15" uuid="671580a8-c6c8-4659-aece-6174d9f75195">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[TRANSFER]]></text>
+			</staticText>
+			<textField>
+				<reportElement mode="Opaque" x="1" y="0" width="208" height="30" uuid="d054fcc6-095f-45f8-8a9f-07aa4a252fc9"/>
+				<box leftPadding="2">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["NOTA PERMINTAAN PEMBAYARAN"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="311" y="72" width="66" height="15" uuid="f4c0eb0d-8187-4131-a2b5-eb306710d91d">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[CEK/GIRO]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="290" y="321" width="150" height="65" uuid="878a4c3e-3601-4f6c-adb1-145e54a894b1">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<staticText>
+				<reportElement mode="Transparent" x="371" y="130" width="161" height="20" uuid="650e6985-2097-4c58-b301-4ea03fd1e6d1">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="3"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[KETERANGAN:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="306" y="326" width="114" height="24" uuid="b4539664-aed9-49c0-beb2-3de193a1ee9e">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[DIKETAHUI:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="171" y="326" width="114" height="24" uuid="c7cff4fd-5cbd-4a42-9536-995a250fb8e1">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[DITELITI:]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1" y="150" width="579" height="171" uuid="c919dfbd-9b20-4401-91b0-3973b7488842">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</rectangle>
+			<textField>
+				<reportElement x="91" y="91" width="157" height="17" uuid="aa66bf16-9d50-4ab4-bb63-34bbbf7d7dd2"/>
+				<box>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Nominal-amount} == null?0:new java.text.DecimalFormat("#,##0").format($F{Nominal-amount})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="91" y="109" width="478" height="17" uuid="19d2d907-55e9-4e82-860d-a42783aae86f">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Terbilang-counted}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1" y="150" width="360" height="20" uuid="3a6ff460-69f3-47c7-91b1-947198003c15"/>
+				<box topPadding="3" leftPadding="3"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Payment_For-payment_for}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="361" y="150" width="219" height="20" uuid="165f8bfd-17bb-4adb-92df-b8a42f9ece6c"/>
+				<box topPadding="3" leftPadding="2"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Other_Information-other_information}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="288" y="53" width="18" height="16" uuid="bd4bd85f-fb9d-4baa-b1ee-2ffd951bfc54">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Payment_Type-payment_type}=="1"?"X":""]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="212" y="71" width="18" height="17" uuid="30c8fa00-ab13-431a-b008-ef1e1ae75527">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Payment_Type-payment_type}=="2"?"X":""]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="288" y="72" width="19" height="15" uuid="fe024392-990e-460f-9aec-6698c20e598e">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Payment_Type-payment_type}=="3"?"X":""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="11" y="91" width="80" height="17" uuid="09ce3740-35dc-46b9-abe5-62849f9d0e72"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[RUPIAH : ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="11" y="108" width="80" height="17" uuid="e7604cc7-95e2-4e70-bf11-62521ba542ec">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<text><![CDATA[TERBILANG : ]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="1" y="170" width="396" height="151" uuid="e3690ca5-449d-4cf2-b5cb-7bbb6135e39c"/>
+				<box leftPadding="3"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Detail-detail}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="397" y="260" width="71" height="15" uuid="db863144-246d-44fd-8fa0-f2622ddf2146">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[NO.REK BANK]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="397" y="275" width="71" height="15" uuid="57f46b33-e531-4f2c-8917-5e7b7dfbf97c">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[NAMA BANK]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="468" y="260" width="3" height="15" uuid="2cfa432f-1a81-4e0c-ace9-d169846f5f18">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="468" y="275" width="3" height="15" uuid="52e74c90-29ed-45f7-a6df-74639fd5f971"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="471" y="260" width="108" height="15" uuid="69757037-9040-44e1-b915-6bf3cc622b94"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Rek_Bank-vendor_account_bank}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="471" y="275" width="108" height="15" uuid="957602c2-09e9-41fc-899f-085b552cae0b"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Bank_Name-vendor_bank_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="397" y="290" width="71" height="30" uuid="7ab5633c-432a-4ee3-b9ac-b726dbb39f89">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[ATAS NAMA]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="471" y="290" width="108" height="30" uuid="2509772c-af7f-4ae3-b2a0-72f88ddc4026"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Account_Holder_Name-vendor_account_holder_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="468" y="290" width="3" height="15" uuid="225bca85-e3e5-4fc6-b48b-7bfbf5a497f2"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[:]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

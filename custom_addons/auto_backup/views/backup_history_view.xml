@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="backup_data_view_tree" model="ir.ui.view">
+            <field name="name">backup_data_view_tree</field>
+            <field name="model">db.backup.history</field>
+            <field name="arch" type="xml">
+                <tree create="false" default_order="date desc">
+                    <field name="name" required="1"/>
+                    <field name="date"/>
+                    <field name="note"/>
+                    <field name="create_uid"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state=='success'"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="backup_data_action" model="ir.actions.act_window">
+            <field name="name">Backup Data</field>
+            <field name="res_model">db.backup.history</field>
+            <field name="view_mode">tree</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a new backup
+                </p>
+            </field>
+        </record>
+        
+        <menuitem id="backup_menu_root"
+              name="Backup Data"
+              action="auto_backup.backup_data_action"
+              web_icon="auto_backup,static/description/download.png"
+              groups="base.group_erp_manager,auto_backup.group_manager"/>
+    </data>
+</odoo>

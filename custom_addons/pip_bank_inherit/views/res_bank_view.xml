@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright 2021 PiP - IT
+     Afifi <akhmad.afifi@pancabudi.com>
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <data>
+        <!-- Inherit Form View to Modify it -->
+        <record id="pip_res_bank_account_form_view_inherit" model="ir.ui.view">
+            <field name="name">pip.res.bank.account.form.view.inherit</field>
+            <field name="model">res.partner.bank</field>
+            <field name="inherit_id" ref="base.view_partner_bank_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='acc_holder_name']" position="after">
+                    <field name="cabang" string="Branch" required="0"/>
+                </xpath>
+
+                <xpath expr="//field[@name='acc_holder_name']" position="attributes">
+                    <attribute name="required">1</attribute>
+                </xpath>
+            </field>
+        </record>
+        
+        <!-- Inherit Tree View to Modify it -->
+        <record id="pip_res_bank_partner_tree_view_inherit" model="ir.ui.view">
+            <field name="name">pip.res.bank.partner.tree.view.inherit</field>
+            <field name="model">res.partner.bank</field>
+            <field name="inherit_id" ref="base.view_partner_bank_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='bank_name']" position="after">
+                    <field name="cabang" string="Branch"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,779 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="purchase_order_fpb_view_search" model="ir.ui.view">
+        <field name="name">purchase.order.fpb.select</field>
+        <field name="model">purchase.order.fpb</field>
+        <field name="arch" type="xml">
+            <search string="Search FPB">
+                <field name="no_fpb" string="FPB Number"/>
+                <field name="department" string="Division"/>
+                <field name="requester" string="Requester"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="department" domain="[]" context="{'group_by': 'department'}"/>
+                    <filter string="State" name="state" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter string="Date" name="date_fpb" domain="[]" context="{'group_by': 'date_fpb'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="purchase_order_fpb_kanban">
+        <field name="name">purchase.order.fpb.kanban</field>
+        <field name="model">purchase.order.fpb</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1">
+                <field name="department"/>
+                <field name="no_fpb"/>
+                <field name="state"/>
+                <field name="last_state"/>
+                <field name="date_fpb"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb16">
+                                <div class="o_kanban_record_headings ml-1">
+                                    <strong class="o_kanban_record_title"><span><t
+                                            t-esc="record.department.value"/></span></strong>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <strong class="o_kanban_record_title"><span><t
+                                            t-esc="record.date_fpb.value"/></span></strong>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <span><t t-esc="record.no_fpb.value"/></span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="state"
+                                           widget="label_selection"
+                                           options="{'classes': {'1': 'default', '99': 'danger', '4': 'primary', '3': 'info', '5': 'success', '2': 'warning', '0': 'danger', '6': 'success'}}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="purchase_order_fpb_tree" model="ir.ui.view">
+        <field name="name">purchase.order.fpb.tree</field>
+        <field name="model">purchase.order.fpb</field>
+        <field name="arch" type="xml">
+            <tree string="FPB" multi_edit="1" decoration-muted="state=='99'" decoration-info="state in ('1','5')"
+                  sample="1">
+                <field name="no_fpb" string="Number"/>
+                <field name="date_fpb"/>
+                <field name="department"/>
+                <field name="last_state" invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == '1'"
+                       decoration-warning="state == '2'"
+                       decoration-primary="state == '4'"
+                       decoration-info="state == '3'"
+                       decoration-danger="state in ('99','0')"
+                       decoration-success="state in ('5','6')"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_filter_extends" model="ir.ui.view">
+        <field name="name">request.quotation.select</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Purchase Order">
+                <field name="name" string="Order"
+                       filter_domain="['|', '|', ('name', 'ilike', self), ('partner_ref', 'ilike', self), ('partner_id', 'child_of', self)]"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="user_id"/>
+                <field name="product_id"/>
+                <field name="x_fpb_id"/>
+                <filter name="my_purchases" string="My Purchases" domain="[('user_id', '=', uid)]"/>
+                <filter string="Starred" name="starred" domain="[('priority', '=', '1')]"/>
+                <separator/>
+                <filter name="draft" string="RFQs" domain="[('state', 'in', ('draft', 'sent', 'to approve'))]"/>
+                <separator/>
+                <filter name="approved" string="Purchase Orders" domain="[('state', 'in', ('purchase', 'done'))]"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'to approve')]"/>
+                <separator/>
+                <filter name="order_date" string="Order Date" date="date_order"/>
+                <filter name="draft_rfqs" string="Draft RFQs" domain="[('state', '=', 'draft')]"/>
+                <filter name="waiting_rfqs" string="Waiting RFQs"
+                        domain="[('state', '=', 'sent'), ('date_order', '&gt;=', datetime.datetime.now())]"/>
+                <filter name="late_rfqs" string="Late RFQs"
+                        domain="[('state', 'in', ['draft', 'sent', 'to approve']),('date_order', '&lt;', datetime.datetime.now())]"/>
+                <separator/>
+                <filter invisible="1" string="Late Activities" name="activities_overdue"
+                        domain="[('activity_ids.date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]"
+                        help="Show all records which has next action date is before today"/>
+                <filter invisible="1" string="Today Activities" name="activities_today"
+                        domain="[('activity_ids.date_deadline', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter invisible="1" string="Future Activities" name="activities_upcoming_all"
+                        domain="[('activity_ids.date_deadline', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Warnings" name="activities_exception"
+                        domain="[('activity_exception_decoration', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Vendor" name="vendor" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Purchase Representative" name="representative" domain="[]"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter string="Order Date" name="order_date" domain="[]" context="{'group_by': 'date_order'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="purchase_order_tree_extends" model="ir.ui.view">
+        <field name="name">purchase.order.tree.extends</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_approve']" position="before">
+                <field name="x_fpb_id" string="FPB Number" readonly="1" decoration-bf="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="act_purchase_order_rfq" model="ir.actions.act_window">
+        <field name="name">RFQ</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form,graph</field>
+        <field name="view_id" ref="purchase_order_tree_extends"/>
+        <field name="domain">[('state', 'in', ('sent', 'draft', 'purchase'))]</field>
+        <field name="search_view_id" ref="view_purchase_order_filter_extends"/>
+        <field name="context">{'search_default_x_fpb_id': active_id, 'default_x_fpb_id': active_id}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record a new RFQ
+            </p>
+        </field>
+    </record>
+
+    <record id="act_purchase_order" model="ir.actions.act_window">
+        <field name="name">RFQ</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">tree,form,graph</field>
+        <field name="view_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="domain">[('state', 'in', ('purchase', 'done'))]</field>
+        <field name="search_view_id" ref="view_purchase_order_filter_extends"/>
+        <field name="context">{'search_default_x_fpb_id': active_id, 'default_x_fpb_id': active_id}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record a new Purchase Order
+            </p>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_contra_fpb_filter" model="ir.ui.view">
+        <field name="name">contra.fpb.select</field>
+        <field name="model">purchase.order.contra.fpb</field>
+        <field name="arch" type="xml">
+            <search string="Search Contra FPB">
+                <field name="po_id"/>
+                <field name="fpb_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="act_purchase_order_contra_fpb" model="ir.actions.act_window">
+        <field name="name">Contra FPB</field>
+        <field name="res_model">purchase.order.contra.fpb</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="purchase_extends.purchase_order_contra_fpb_tree"/>
+        <field name="search_view_id" ref="view_purchase_order_contra_fpb_filter"/>
+        <field name="context">{'search_default_fpb_id': active_id, 'default_fpb_id': active_id}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record a new Contra FPB
+            </p>
+        </field>
+    </record>
+
+    <record id="purchase_order_fpb_form" model="ir.ui.view">
+        <field name="name">purchase.order.fpb.form</field>
+        <field name="model">purchase.order.fpb</field>
+        <field name="arch" type="xml">
+            <form string="Form Permintaan Barang">
+                <header>
+                    <field name="state" invisible="1"/>
+                    <field name="no_fpb" invisible="1"/>
+                    <field name="last_state" invisible="1"/>
+                    <button name="button_reject" states="2" string="Reject" class="btn btn-danger" type="object" groups="purchase_extends.group_purchase_extends_data_entry,purchase_extends.group_purchase_extends_administrator"/>
+                    <button name="button_confirm" type="object" states="1" string="Confirm FPB" class="oe_highlight"
+                            id="bid_confirm"/>
+                    <button name="button_cancel" string="Cancel" type="object"
+                            attrs="{'invisible': ['|', ('no_fpb', 'ilike', 'New'), ('state', '!=', '1')]}"/>
+                    <button name="button_send_rfq"
+                            attrs="{'invisible': [('state', 'not in', ['2','3','4'])]}"
+                            string="Create RFQ" type="object" class="oe_highlight" groups="purchase_extends.group_purchase_extends_buyer,purchase_extends.group_purchase_extends_administrator"/>
+                    <button name="%(purchase_extends.act_purchase_order_contra_fpb)d"
+                            type="action" string="Contra FPB"
+                            attrs="{'invisible': [('state', 'not in', ['2','3','4'])]}" groups="purchase_extends.group_contra_fpb_administrator"/>
+                    <field name="state" widget="statusbar" statusbar_visible="1,2,3,4,99,5,6" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(purchase_extends.act_purchase_order_rfq)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-book" groups="purchase_extends.group_purchase_extends_buyer,purchase_extends.group_purchase_extends_administrator">
+                            <field name="rfq_count" widget="statinfo" string="RFQ"/>
+                        </button>
+                        <button name="%(purchase_extends.act_purchase_order)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-shopping-cart" groups="purchase_extends.group_purchase_extends_buyer,purchase_extends.group_purchase_extends_administrator">
+                            <field string="Purchases" name="po_count" widget="statinfo"/>
+                        </button>
+                        <button name="%(purchase_extends.act_purchase_order_contra_fpb)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-refresh" groups="purchase_extends.group_contra_fpb_administrator,purchase_extends.group_contra_fpb_user_read_only">
+                            <field string="Contra FPB" name="contra_fpb_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Form Permintaan Barang</span>
+                        <h1>
+                            <field name="no_fpb" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group col="2">
+                        <group>
+                            <field name="department" placeholder="Operation, Development, Purchase, etc.."
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '2', '3', '4'))]}"
+                                   force_save="1" required="1"/>
+                            <field name="requester"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '2', '3', '4'))]}"
+                                   force_save="1" required="1"/>
+                            <field name="category" required="1"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '3', '4'))]}"/>
+                            <field name="buyer_ids" widget="many2many_tags"
+                                   options="{'no_quick_create':True,'no_create_edit':True,'no_open': True}"
+                                   domain="[('category_id.name', '=', 'Buyer')]"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '3', '4'))]}"
+                                   required="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_fpb"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '2', '3', '4'))]}"
+                                   force_save="1" required="1"/>
+                            <field name="receive_date"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '2', '3', '4'))]}"
+                                   force_save="1" required="1"/>
+                            <field name="picking_type_id"
+                                   options="{'no_quick_create':True,'no_create_edit':True,'no_open': True}"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '3', '4'))]}"
+                                   required="1"/>
+                            <field name="billing_address"
+                                   options="{'no_quick_create':True,'no_create_edit':True,'no_open': True}"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '3', '4'))]}"
+                                   force_save="1" required="1"/>
+                            <field name="is_can_add_rfq" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="order_details"
+                                   widget="section_and_note_one2many"
+                                   mode="tree,kanban"
+                                   context="{'default_state': '1'}"
+                                   attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '3', '4'))]}">
+                                <tree string="FPB Details" editable="bottom" multi_edit="1" sample="1">
+                                    <!--                                <control>-->
+                                    <!--                                    <create name="add_product_control" string="Add a product"/>-->
+                                    <!--                                </control>-->
+                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="buyer_ids" invisible="1"/>
+                                    <field name="state" invisible="1"/>
+                                    <field name="product_id" force_save="1" attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '2','3', '4'))]}"/>
+                                    <field name="product_barcode" readonly="1" force_save="1"/>
+                                    <field name="product_name" readonly="1" invisible="1" force_save="1"/>
+                                    <field name="product_uom_name" readonly="1" invisible="1" force_save="1"/>
+                                    <field name="product_qty" attrs="{'readonly': [('state', 'in', ('5', '6','99', '0', '2','3', '4'))]}"/>
+                                    <field name="contra_fpb_qty"/>
+                                    <field name="product_qty_receive"/>
+                                    <field name="product_uom" string="UoM" groups="uom.group_uom" force_save="1"
+                                           required="True"/>
+                                    <field name="name" widget="section_and_note_text" required="True"/>
+                                    <field name="to" widget="section_and_note_text"/>
+                                    <field name="buyer_id" widget="many2one"
+                                           domain="[('id', 'in', (buyer_ids))]"
+                                           options="{'no_quick_create':True,'no_create_edit':True,'no_open': True}"
+                                           required="1"/>
+                                    <field name="progress"
+                                           attrs="{'invisible': [('state', '=', '1')]}"
+                                           decoration-success="progress in ('done','po')"
+                                           decoration-warning="progress == 'waiting'"
+                                           decoration-primary="progress == 'partial'"
+                                           decoration-danger="progress in ('cancel','close')"
+                                           decoration-info="progress == 'progress'"/>
+                                </tree>
+                                <form string="FPB Details">
+                                    <group>
+                                        <field name="product_uom_category_id" invisible="1"/>
+                                        <field name="state" invisible="1"/>
+                                        <field name="date_order" widget="date"/>
+                                        <field name="product_id" widget="many2one_barcode"/>
+                                        <field name="product_barcode"/>
+                                        <field name="product_qty"/>
+                                        <field name="product_qty_po"
+                                               attrs="{'invisible': [('state', 'in', ('draft'))]}"/>
+                                        <field name="product_uom" string="UoM" force_save="1"/>
+                                        <field name="to" widget="section_and_note_text"/>
+                                        <field name="progress"
+                                               attrs="{'invisible': [('progress', 'in', ('draft'))]}"
+                                               decoration-success="progress == 'done'"
+                                               decoration-info="progress == 'progress'"/>
+                                    </group>
+                                    <group colspan="12">
+                                        <notebook>
+                                            <page string="Notes" name="notes">
+                                                <field name="name"/>
+                                            </page>
+                                        </notebook>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Other Information" name="other_information">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" options="{'open_attachments': True}" readonly="1"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_fpb_pivot">
+        <field name="name">fpb.pivot</field>
+        <field name="model">purchase.order.fpb</field>
+        <field name="arch" type="xml">
+            <pivot string="FPB">
+                <field name="no_fpb" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="purchase_fpb" model="ir.actions.act_window">
+        <field name="name">FPB</field>
+        <field name="res_model">purchase.order.fpb</field>
+        <field name="view_mode">kanban,tree,form,pivot</field>
+        <field name="search_view_id" ref="purchase_order_fpb_view_search"/>
+        <field name="context">{'search_default_not_cancelled': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No FPB found. Let's create one!
+            </p><p>
+            Confirm your FPB for next step to Request for Quotation.
+        </p>
+        </field>
+    </record>
+
+    <!-- FPB menu-->
+    <menuitem name="FPB" id="menu_purchase_fpb" action="purchase_fpb"
+              parent="purchase.menu_procurement_management" sequence="0"
+              groups="purchase_extends.group_purchase_extends_administrator,purchase_extends.group_purchase_extends_buyer,purchase_extends.group_purchase_extends_data_entry,purchase.group_purchase_user,purchase_extends.group_purchase_extends_user_read_only"/>
+    
+    <!-- Membuat parent menu -->
+    <menuitem id="parent_menu_reporting" name="Reporting" parent="purchase.menu_purchase_root" sequence="99"/>
+
+    <!--    inherit menu bawaan purchase reporting-->
+    <record id="purchase.purchase_report" model="ir.ui.menu">
+        <field name="name">Purchase Analysis</field>
+        <field name="parent_id" eval="ref('purchase_extends.parent_menu_reporting')"/>
+        <field name="groups_id" eval="[(4, ref('purchase.group_purchase_manager')),(4, ref('purchase_extends.group_purchase_extends_user_read_only'))]"/>
+    </record>
+    <!--    inherit menu bawaan purchase vendor-->
+    <record id="purchase.menu_procurement_management_supplier_name" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('purchase.group_purchase_user')),(4, ref('purchase_extends.group_purchase_extends_data_entry'))]"/>
+    </record>
+    <!--    inherit menu bawaan purchase product-->
+    <record id="purchase.menu_purchase_products" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('purchase.group_purchase_user')),(4, ref('purchase_extends.group_purchase_extends_data_entry'))]"/>
+    </record>
+
+    <record id="purchase_order_form_extends" model="ir.ui.view">
+        <field name="name">purchase.order.form.extends</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_rfq_send']" position="before">
+                <field name="x_fpb_state" invisible="1"/>
+                <button name="button_contra_fpb" type="object" string="Contra FPB" class="oe_highlight"
+                        attrs="{'invisible': ['|', ('state', '!=', 'purchase'), ('x_fpb_state', 'in', ('0', '6', '99'))]}" groups="purchase_extends.group_purchase_extends_administrator"/>
+            </xpath>
+            <xpath expr="//button[@name='action_rfq_send']" position="before">
+                <button name="button_receive_service" type="object" string="Receive Service" class="oe_highlight"
+                        attrs="{'invisible': [('state', '!=', 'purchase')]}" groups="purchase_extends.group_purchase_extends_administrator"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="before">
+                <field name="x_fpb_id"/>
+            </xpath>
+
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="x_shipping_cost" widget="monetary"/>
+                <field name="is_received" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']" position="before">
+                <field name="x_fpb_id" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='date_planned']" position="before">
+                <field name="x_guarantee" required="1"/>
+                <field name="x_duration" string="Duration(In Month)" required="1"/>
+                <field name="x_to" required="1"
+                       attrs="{'readonly': ['|', ('x_fpb_id', '=', True), ('state', 'in', ('purchase', 'to approve','done', 'cancel', 'sent'))]}"/>
+                <field name="x_note"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_id']" position="attributes">
+                <attribute name="attrs">{'readonly': ['|', ('x_fpb_id', '!=', False), ('state', 'in', ('purchase', 'to approve','done', 'cancel'))]}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='name']" position="attributes">
+                <attribute name="attrs">{'readonly': [('x_fpb_id', '!=', False)]}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom']" position="attributes">
+                <attribute name="attrs">{'readonly': ['|', ('x_fpb_id', '!=', False), ('state', 'in', ('purchase', 'to approve','done', 'cancel'))]}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree/field[@name='taxes_id']" position="after">
+                <field name="x_disc_percentage"/>
+                <field name="x_disc_amount"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="attrs">{'readonly': [('state', 'in', ('purchase', 'done', 'cancel'))]}</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field string="Max of Days Shipping Term" name="x_shipping_term"
+                       attrs="{'readonly': ['|', ('invoice_status','=', 'invoiced'), ('state', '=', 'done')]}" required="True"/>
+            </xpath>
+
+            <xpath expr="//field[@name='payment_term_id']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="required">1</attribute>
+                <attribute name="options">{'no_quick_create':True,'no_create_edit':True,'no_open': True}</attribute>
+                <attribute name="domain">[('supplier_rank', '>', 0)]</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='button_cancel']" position="attributes">
+                <attribute name="groups">purchase.group_purchase_manager</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_kanban_extends" model="ir.ui.view">
+        <field name="name">purchase.order.kanban.extends</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban[hasclass('o_kanban_mobile')]" position="attributes">
+                <attribute name="default_group_by">state</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='activity_state']" position="after">
+                <field name="x_fpb_id"/>
+            </xpath>
+
+            <xpath expr="//div[hasclass('o_kanban_record_top')]" position="after">
+                <div>
+                    <div class="oe_kanban_bottom_left">
+                        <strong><field name="x_fpb_id"/></strong>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="message_pop_up_wizard" model="ir.ui.view">
+        <field name="name">Message</field>
+        <field name="model">message.warning</field>
+        <field name="arch" type="xml">
+            <form string="Report Options">
+                <field name="message" nolabel="1" readonly="1"/>
+                <footer>
+                    <button name="button_continue" type="object" string="Continue" class="oe_highlight"/>
+                    <button name="button_cancel" type="object" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="act_warning_message" model="ir.actions.act_window">
+        <field name="name">Warning</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">message.warning</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="message_pop_up_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="message_pop_up_wizard_2" model="ir.ui.view">
+        <field name="name">Message</field>
+        <field name="model">message.warning</field>
+        <field name="arch" type="xml">
+            <form string="Report Options">
+                <field name="message" nolabel="1" readonly="1"/>
+                <footer>
+                    <button name="button_cancel" type="object" class="oe_highlight" string="Ok"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="act_warning_message_2" model="ir.actions.act_window">
+        <field name="name">Warning</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">message.warning</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="message_pop_up_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="purchase_sync_fpb_form" model="ir.ui.view">
+        <field name="name">purchase.sync.fpb.form</field>
+        <field name="model">purchase.tmp.sync.fpb</field>
+        <field name="arch" type="xml">
+            <form string="Form Sync FPB">
+                <header>
+                    <field name="sync" invisible="1"/>
+                    <button name="button_sync_form" type="object" attrs="{'invisible': [('sync', '=', 1)]}"
+                            string="Sync FPB" class="oe_highlight"/>
+                    <button name="button_back_to_form" type="object" attrs="{'invisible': [('sync', '=', 0)]}"
+                            string="Back To Form FPB" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Form Permintaan Barang</span>
+                        <h1>
+                            <field name="no_fpb" readonly="1" attrs="{'invisible': [('sync', '=', 1)]}"/>
+                        </h1>
+                    </div>
+                    <group col="2">
+                        <group>
+                            <field name="token" attrs="{'invisible': [('sync', '=', 0)]}"/>
+                            <field name="department" placeholder="Operation, Development, Purchase, etc.."
+                                   attrs="{'invisible': [('sync', '=', 1)]}" readonly="1" force_save="1"/>
+                            <field name="requester" attrs="{'invisible': [('sync', '=', 1)]}" readonly="1"
+                                   force_save="1"/>
+                            <field name="category" attrs="{'invisible': [('sync', '=', 1)]}" readonly="1"
+                                   force_save="1"/>
+                        </group>
+                        <group>
+                            <button name="button_sync_fpb" type="object" class="oe_highlight" icon="fa-refresh"
+                                    attrs="{'invisible': [('sync', '=', 0)]}"/>
+                            <field name="date_fpb" attrs="{'invisible': [('sync', '=', 1)]}" readonly="1"
+                                   force_save="1"/>
+                        </group>
+                    </group>
+                    <notebook attrs="{'invisible': [('sync', '=', 1)]}">
+                        <page string="Products" name="products">
+                            <field name="order_details"
+                                   widget="section_and_note_one2many"
+                                   mode="tree,kanban"
+                                   context="{'default_state': '1'}"
+                                   readonly="1">
+                                <tree string="FPB Details" editable="bottom" multi_edit="1" sample="1">
+                                    <control>
+                                        <create name="add_product_control" string="Add a product"/>
+                                    </control>
+                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="product_id" force_save="1"/>
+                                    <field name="product_barcode"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom" string="UoM" groups="uom.group_uom" force_save="1"
+                                           required="True"/>
+                                    <field name="name" widget="section_and_note_text" required="True"/>
+                                    <field name="to" widget="section_and_note_text"/>
+                                </tree>
+                                <form string="FPB Details">
+                                    <group>
+                                        <field name="product_uom_category_id" invisible="1"/>
+                                        <field name="product_id" widget="many2one_barcode"/>
+                                        <field name="product_barcode"/>
+                                        <field name="product_qty"/>
+                                        <field name="product_uom" string="UoM" force_save="1"/>
+                                        <field name="to" widget="section_and_note_text"/>
+                                    </group>
+                                    <group colspan="12">
+                                        <notebook>
+                                            <page string="Notes" name="notes">
+                                                <field name="name"/>
+                                            </page>
+                                        </notebook>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                    <div class="oe_chatter">
+                        <field name="message_ids" options="{'open_attachments': True}" readonly="1"/>
+                    </div>
+                    <footer>
+                        <div>
+                            <button style="margin-right:5px" name="button_confirm" type="object" string="Confirm"
+                                    class="oe_highlight" attrs="{'invisible': [('sync', '=', 1)]}"/>
+                            <button name="button_cancel" type="object" string="Cancel"/>
+                        </div>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="act_purchase_sync_fpb_form" model="ir.actions.act_window">
+        <field name="name">Sync FPB Form</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">purchase.tmp.sync.fpb</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="purchase_sync_fpb_form"/>
+    </record>
+
+    <record id="purchase_sync_fpb_form_modal" model="ir.ui.view">
+        <field name="name">purchase.sync.fpb.form.modal</field>
+        <field name="model">purchase.tmp.sync.fpb</field>
+        <field name="arch" type="xml">
+            <form string="Form Sync FPB">
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Form Permintaan Barang</span>
+                    </div>
+                    <group col="2">
+                        <group>
+                            <field name="token"/>
+                        </group>
+                        <group>
+                            <button name="button_sync_fpb" type="object" class="oe_highlight" icon="fa-refresh"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <div>
+                            <button name="button_cancel" type="object" string="Cancel"/>
+                        </div>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="act_purchase_sync_fpb" model="ir.actions.act_window">
+        <field name="name">Sync FPB</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">purchase.tmp.sync.fpb</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="purchase_sync_fpb_form_modal"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="purchase_order_fpb_category_view_form" model="ir.ui.view">
+        <field name="name">purchase_order_fpb_category_view_form</field>
+        <field name="model">purchase.order.category.fpb</field>
+        <field name="arch" type="xml">
+            <form string="purchase_order_fpb_category_form">
+                <sheet>
+                    <group>
+                        <field name="code_category" string="Code"/>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="purchase_order_fpb_category_view_tree" model="ir.ui.view">
+        <field name="name">purchase_order_fpb_category_view_tree</field>
+        <field name="model">purchase.order.category.fpb</field>
+        <field name="arch" type="xml">
+            <tree string="purchase_order_fpb_category_tree">
+                <field name="code_category" string="Code"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="purchase_order_fpb_category" model="ir.actions.act_window">
+        <field name="name">FPB Category</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">purchase.order.category.fpb</field>
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+    <menuitem id="menu_fpb_category" name="FPB Category"
+              parent="purchase.menu_purchase_config"
+              action="purchase_order_fpb_category" sequence="16"/>
+
+    <record id="product_template_only_form_view_extends" model="ir.ui.view">
+        <field name="name">product.template.product.form.extends</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='barcode']" position="replace">
+                <field name="barcode"
+                       attrs="{'invisible': [('product_variant_count', '>', 1)], 'required': [('product_variant_count', '=', 0)]}"/>
+            </xpath>
+            <xpath expr="//field[@name='barcode']" position="after">
+                <field name="fpb_category_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Form View to Modify it -->
+    <record id="stock_picking_form_extends" model="ir.ui.view">
+        <field name="name">stock_picking_form_extends</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='button_validate']" position="attributes">
+                <attribute name="groups">purchase_extends.group_purchase_extends_buyer,stock.group_stock_user</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name="groups">stock.group_stock_manager</attribute>
+            </xpath>
+            <xpath expr="//field[@name='backorder_id']" position="after">
+                <field name="receiver" required="1" attrs="{'readonly': ([('state', '=', 'done')])}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="invoicing_form_extends" model="ir.ui.view">
+        <field name="name">invoicing_form_extends</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='accounting']" position="attributes">
+                <attribute name="groups">purchase_extends.group_purchase_extends_data_entry,account.group_account_invoice,account.group_account_readonly</attribute>
+            </xpath>
+
+            <xpath expr="//group[@name='banks']" position="attributes">
+                <attribute name="groups">purchase_extends.group_purchase_extends_data_entry,account.group_account_invoice,account.group_account_readonly</attribute>
+            </xpath>
+
+            <xpath expr="//group[@name='accounting_entries']" position="attributes">
+                <attribute name="groups">purchase_extends.group_purchase_extends_data_entry,account.group_account_readonly</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">
+        <field name="sequence" eval="1"/>
+    </record>
+
+</odoo>

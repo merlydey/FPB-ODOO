@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_report_contra_fpb" model="ir.actions.report">
+            <field name="name">Contra FPB</field>
+            <field name="model">purchase.order.contra.fpb</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">purchase_extends.report_contra_fpb</field>
+            <field name="report_file">purchase_extends.report_contra_fpb</field>
+            <field name="print_report_name">
+                'Contra FPB - %s' % (object.no_contra_fpb)</field>
+            <field name="binding_model_id" ref="model_purchase_order_contra_fpb"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

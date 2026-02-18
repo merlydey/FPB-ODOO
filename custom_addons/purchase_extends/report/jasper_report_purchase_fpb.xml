@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="jasper_purchase_fpb" model="ir.actions.report">
+            <field name="name">FPB Report</field>
+            <field name="model">purchase.order.fpb</field>
+            <field name="report_type">jasper</field>
+            <field name="attachment_use">False</field>
+            <field name="report_name">FPB Report</field>
+            <field name="jasper_report">True</field>
+            <field name="model_id" ref="purchase_extends.model_purchase_order_fpb"/>
+            <field name="binding_model_id" ref="purchase_extends.model_purchase_order_fpb"/>
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+</odoo>

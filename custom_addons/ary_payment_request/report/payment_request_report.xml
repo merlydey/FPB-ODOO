@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="print_npp">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <div class="page">
+                        <style>
+                            .table-bordered {
+                                border-collapse: collapse;
+                                width: 100%;
+                            }
+                            .table-bordered th, .table-bordered td {
+                                border: 1px solid black;
+                                padding: 8px;
+                            }
+
+                            .table-unbordered{
+                                border: none !important;
+                                border-collapse: collapse;
+                                width: 100%;
+                                padding:0px;
+                            }
+                            .table-unbordered td{
+                                border: none !important;
+                                padding:0px;
+                            }
+                        </style>
+                        <table class="table table-bordered o_main_table">
+                            <tr>
+                                <td><b>NOTA PERMINTAAN PEMBAYARAN</b></td>
+                                <td colspan="2" rowspan="2">HARAP DIBAYAR KEPADA<BR/>(NAMA/NAMA PERUSAHAAN) : <span t-field="o.partner_id.name"/><BR/>ALAMAT: <span t-field="o.partner_id.street"/></td>
+                            </tr>
+                            <tr>
+                                <td>NO NOTA: <span t-field="o.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>TANGGAL: <span t-esc="o.date.strftime('%d-%m-%Y')"/></td>
+                                <td rowspan="2">
+                                    <table class="table-unbordered">
+                                        <tr>
+                                            <td>DIBAYAR :</td>
+                                            <td><t t-if="int(o.payment_type) == 1">☑</t><t t-else="">☐</t> TRANSFER</td>
+                                        </tr>
+                                        <tr>
+                                            <td><t t-if="int(o.payment_type) == 2">☑</t><t t-else="">☐</t> TUNAI</td>
+                                            <td><t t-if="int(o.payment_type) == 3 or int(o.payment_type)==4">☑</t><t t-else="">☐</t> CEK/GIRO</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td>TGL. PEMBAYARAN: <span t-esc="o.payment_date.strftime('%d-%m-%Y')"/></td>
+                            </tr>
+                            <tr>
+                                <td>COST CENTER: <span t-field="o.cost_center"/></td>
+                                <td>TGL. CEK/GIRO: </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">
+                                    <table class="table-unbordered">
+                                        <tr>
+                                            <td>RUPIAH:</td>
+                                            <td><u><span t-esc="'{0:,.2f}'.format(o.amount)"/></u></td>
+                                        </tr>
+                                        <tr>
+                                            <td>TERBILANG:</td>
+                                            <td><u><span t-field="o.counted"/></u></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="height: 250px" valign="top">
+                                    <table class="table-unbordered table o_main_table">
+                                        <tr valign="top">
+                                            UNTUK PEMBAYARAN:
+                                        </tr>
+                                        <tr>
+                                            <td style="width: 60%">
+                                                <span t-field="o.payment_for"/><br/>
+                                                <span t-field="o.purchase_order_number"/>  <span t-field="o.purchase_order_date"/>  <span t-esc="'{:>20,.2f}'.format(o.amount)"/>
+<!--                                                <table>-->
+<!--                                                    <t t-foreach="o.picking_ids" t-as="line">-->
+<!--                                                        <tr>-->
+<!--                                                            <td><span t-esc="line.name"/></td>-->
+<!--                                                            <td><span t-esc="line.date_done.strftime('%d-%m-%Y')"/></td>-->
+<!--                                                            <td style="text-align: right;"><span t-esc="'{:>20,.2f}'.format(o.amount)"/></td>-->
+<!--                                                        </tr>-->
+<!--                                                    </t>-->
+<!--                                                </table>-->
+                                                <table>
+                                                    <t t-foreach="o.payment_request_line" t-as="line">
+                                                        <tr>
+                                                            <td><span t-esc="line.vendor_bill_id.name"/></td>
+                                                            <td style="text-align: right;"><span t-esc="'{:>20,.2f}'.format(line.payment)"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </table>
+                                            </td>
+                                            <td style="width: 40%">
+                                                <span t-field="o.other_information"/><br/>
+                                                <t t-if="int(o.payment_type) == 1">
+                                                    Transfer ke:<br/>
+                                                    <span t-field="o.vendor_acc_bank_id.acc_holder_name"/><br/>
+                                                    <span t-field="o.vendor_acc_bank_id.bank_id.name"/> NO REK <span t-field="o.vendor_acc_bank_id.acc_number"/><br/>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="table table-bordered o_main_table">
+                            <tr>
+                                <td width="25%"><center>DISETUJUI:</center><br/><br/><br/><br/></td>
+                                <td width="25%"><center>DITELITI:</center><br/><br/><br/><br/></td>
+                                <td width="25%"><center>DIKETAHUI:</center><br/><br/><br/><br/></td>
+                                <td width="25%"><center>PEMOHON:</center><br/><br/><br/><br/></td>
+                            </tr>
+                        </table>
+
+                        Print by: <span t-esc="env.user.name"/>, Print time: <span t-esc="datetime.datetime.now().strftime('%d-%m-%Y %H:%M:%S')"/>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+
+        <record id="payment_request_report" model="ir.actions.report">
+            <field name="name">Payment Request Report</field>
+            <field name="model">payment.request</field>
+            <field name="attachment_use">False</field>
+            <field name="report_name">NPP Report</field>
+            <field name="report_name">ary_payment_request.print_npp</field>
+            <field name="report_file">ary_payment_request.print_npp</field>
+            <field name="binding_model_id" ref="ary_payment_request.model_payment_request"/>
+
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+</odoo>

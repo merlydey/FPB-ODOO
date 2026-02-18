@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="account_payment_register_form_inherit" model="ir.ui.view">
+            <field name="name">account_payment_register_form_inherit</field>
+            <field name="model">account.payment.register</field>
+            <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='company_currency_id']" position="after">
+                    <field name="payment_request_id" invisible="1"/>
+                    <field name="payment_method" invisible="1"/>
+                    <field name="journal_ids" invisible="1"/>
+                    <field name="available_partner_bank_ids" invisible="1"/>
+                </xpath>
+
+                <xpath expr="//field[@name='journal_id']" position="attributes">
+                    <attribute name="domain">[('company_id', '=', company_id), ('id', 'in', (journal_ids))]</attribute>
+                    <attribute name="string">Payment Account</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='payment_date']" position="attributes">
+                    <attribute name="string">Realization Date</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='partner_bank_id']" position="attributes">
+                    <attribute name="attrs">{'invisible': ['|', ('show_partner_bank_account', '=', False), '|', ('can_edit_wizard', '=', False), '&amp;', ('can_group_payments', '=', True), ('group_payment', '=', False)],
+                                           'required': [('require_partner_bank_account', '=', True), ('can_edit_wizard', '=', True), '|', ('can_group_payments', '=', False), ('group_payment', '=', False)], 'readonly': [('payment_request_id', '!=', False)]}</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='group_payment']" position="attributes">
+                    <attribute name="attrs">{'invisible': [('can_group_payments', '=', False)], 'readonly': [('payment_request_id', '!=', False)]}</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='amount']" position="attributes">
+                    <attribute name="attrs">{'readonly': [('payment_request_id', '!=', False)]}</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='communication']" position="attributes">
+                    <attribute name="attrs">{'invisible': ['|', ('can_edit_wizard', '=', False), '&amp;', ('can_group_payments', '=', True), ('group_payment', '=', False)], 'readonly': [('payment_request_id', '!=', False)]}</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='communication']" position="after">
+                    <field name="x_payment_proof_number" required="1"/>
+                </xpath>
+
+                <xpath expr="//field[@name='payment_date']" position="before">
+                    <field name="due_date" attrs="{'invisible': [('payment_request_id', '=', False)], 'readonly': [('payment_request_id', '!=', False)]}"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="purchase_tracking_payment_wizard_view_form" model="ir.ui.view">
+            <field name="name">purchase_tracking_payment_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="purchase_detail_wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_tracking_payment" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="purchase_tracking_payment2_wizard_view_form" model="ir.ui.view">
+            <field name="name">purchase_tracking_payment2_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="purchase_detail_2wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_tracking_payment2" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="purchase_tracking_payment_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Tracking Payment</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="purchase_tracking_payment_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <record id="purchase_tracking_payment2_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Tracking Payment</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="purchase_tracking_payment2_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="purchase_tracking_payment_wizard_categ" name="Tracking Payment" parent="purchase_extends.parent_menu_reporting" action="purchase_tracking_payment_wizard_action" sequence="3"/>
+        <menuitem id="purchase_tracking_payment2_wizard_categ" name="Tracking Payment 2" parent="purchase_extends.parent_menu_reporting" action="purchase_tracking_payment2_wizard_action" sequence="3"/>
+
+        <record id="purchase_tracking_wizard_view_form" model="ir.ui.view">
+            <field name="name">purchase_tracking_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="purchase_detail_wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_tracking" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="purchase_tracking_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Tracking FPB</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="purchase_tracking_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="purchase_tracking_wizard_categ" name="Tracking FPB" parent="purchase_extends.parent_menu_reporting" action="purchase_tracking_wizard_action" sequence="2"/>
+
+        <record id="purchase_detail_wizard_view_form" model="ir.ui.view">
+            <field name="name">purchase_detail_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="purchase_detail_wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_purchase_detail" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="purchase_detail_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Purchase Detail</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="purchase_detail_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="purchase_detail_wizard_categ" name="Purchase Detail" parent="purchase_extends.parent_menu_reporting" action="purchase_detail_wizard_action" sequence="0"/>
+
+        <record id="purchase_yearly_wizard_view_form" model="ir.ui.view">
+            <field name="name">purchase_yearly_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="purchase_yearly_wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_purchase_yearly" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="purchase_report_yearly_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Purchase Yearly</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="purchase_yearly_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="purchase_report_yearly_wizard_categ" name="Purchase Yearly" parent="purchase_extends.parent_menu_reporting" action="purchase_report_yearly_wizard_action" sequence="1"/>
+
+    <record id="invoice_detail_wizard_view_form" model="ir.ui.view">
+            <field name="name">invoice_detail_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="invoice_detail_wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_invoice_detail" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="invoice_detail_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Invoice Detail</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="invoice_detail_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="invoice_detail_wizard_categ" name="Invoice Detail" parent="purchase_extends.parent_menu_reporting" action="invoice_detail_wizard_action" sequence="0"/>
+
+        <record id="payment_detail_wizard_view_form" model="ir.ui.view">
+            <field name="name">payment_detail_wizard_view_form</field>
+            <field name="model">purchase.detail.wizard</field>
+            <field name="arch" type="xml">
+                <form string="invoice_detail_wizard_form">
+                    <group col="2">
+                        <group>
+                            <field name="start"/>
+                            <field name="category" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="end" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="get_excel_report_payment_detail" string="Export (XLS)" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="payment_detail_wizard_action" model="ir.actions.act_window">
+            <field name="name">Wizard for view report Payment Detail</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.detail.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="binding_model_id" ref="model_purchase_detail_wizard"/>
+            <field name="view_id" ref="payment_detail_wizard_view_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="payment_detail_wizard_categ" name="Payment Detail" parent="purchase_extends.parent_menu_reporting" action="payment_detail_wizard_action" sequence="0"/>
+    </data>
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pip_bank_inherit_pip_bank_inherit,pip_bank_inherit.pip_bank_inherit,model_pip_bank_inherit_pip_bank_inherit,base.group_user,1,1,1,1

@@ -1,0 +1,12 @@
+<templates>
+    <t t-extend="FormView.buttons">
+        <t t-jquery="button.o_form_button_save" t-operation="after">
+            <t t-if="widget.modelName == 'purchase.order.fpb'">
+                <button
+                    t-attf-class="btn btn-primary o_kanban_button_sync"
+                    type="button">Sync FPB
+                </button>
+            </t>
+        </t>
+    </t>
+</templates>

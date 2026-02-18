@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.module.category" id="PaymentRequest_category">
+            <field name="name">Payment Request</field>
+            <field name="sequence">99</field>
+        </record>
+
+        <record id="group_payment_request_administrator" model="res.groups">
+            <field name="name">Administrator</field>
+            <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="category_id" ref="PaymentRequest_category"/>
+        </record>
+
+        <record id="group_payment_request_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="category_id" ref="PaymentRequest_category"/>
+        </record>
+
+        <record id="group_payment_request_user_readonly" model="res.groups">
+            <field name="name">User Readonly</field>
+            <field name="category_id" ref="PaymentRequest_category"/>
+        </record>
+
+        <record id="group_payment_request_user_approval" model="res.groups">
+            <field name="name">User Approval</field>
+            <field name="category_id" ref="PaymentRequest_category"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="stock_report_delivery_aggregated_move_lines_inherit" inherit_id="stock.stock_report_delivery_aggregated_move_lines">
+        <xpath expr="//td[@name='move_line_aggregated_qty_done']" position="after">
+            <td class="text-right">
+                <span t-esc="'{0:,.2f}'.format(aggregated_lines[line]['price'])"/>
+            </td>
+            <td class="text-right">
+                <span t-esc="'{0:,.2f}'.format(aggregated_lines[line]['disc'])"/>
+            </td>
+            <td class="text-right">
+                <span t-esc="'{0:,.2f}'.format(aggregated_lines[line]['sub_total'])"/>
+            </td>
+        </xpath>
+    </template>
+
+    <template id="report_delivery_document_inherit" inherit_id="stock.report_delivery_document">
+        <xpath expr="//t[@t-set='o']" position="before">
+             <h5>
+                 <t t-set="a" t-value="o.origin.split(' ')"/>
+                 <t t-if="'Return' in a">
+                     <span style="font-family:sans-serif"><center>RETUR</center></span>
+                 </t>
+                 <t t-else="">
+                     <span style="font-family:sans-serif"><center>TANDA TERIMA</center></span>
+                 </t>
+            </h5>
+        </xpath>
+
+        <xpath expr="//t[@t-set='o']" position="before">
+            <t t-if="o.company_id">
+                <t t-set="information_block">
+                    <div t-if="o.company_id">
+                        <div t-field="o.company_id.partner_id" style="font-size:17px; font-family:sans-serif"
+                            t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}' name="purchase_shipping_address"/>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+
+        <xpath expr="//div[@t-esc='partner']" position="before">
+            <strong style="font-size:17px;font-family:sans-serif">Supplier:</strong>
+        </xpath>
+
+        <xpath expr="//div[@t-esc='partner']" position="attributes">
+            <attribute name="style">font-family:sans-serif</attribute>
+            <attribute name="style">font-size:17px</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="style">font-family:sans-serif</attribute>
+            <attribute name="style">font-size:17px</attribute>
+        </xpath>
+
+        <xpath expr="//h2[1]" position="replace">
+            <h5>
+                <span t-field="o.name"/>
+            </h5>
+        </xpath>
+
+        <xpath expr="//div[@name='div_origin']" position="after">
+            <div t-if="o.x_fpb_number" class="col-auto" name="div_fpb_num">
+                <strong>FPB Number:</strong>
+                <p t-field="o.x_fpb_number"/>
+            </div>
+        </xpath>
+
+        <xpath expr="//table[@name='stock_move_line_table']" position="replace">
+            <table class="table table-sm mt48" t-if="o.move_line_ids and o.state=='done'" name="stock_move_line_table">
+                <t t-set="has_serial_number" t-value="False"/>
+                <t t-set="has_serial_number" t-value="o.move_line_ids.mapped('lot_id')" groups="stock.group_lot_on_delivery_slip"/>
+                <thead>
+                    <tr>
+                        <th name="th_sml_product"><strong>Produk</strong></th>
+                        <t name="lot_serial" t-if="has_serial_number">
+                            <th>
+                                Lot/Serial Number
+                            </th>
+                        </t>
+                        <th name="th_sml_quantity" class="text-center"><strong>QTY</strong></th>
+                        <th name="th_sml_price" class="text-center"><strong>Harga (Rp)</strong></th>
+                        <th name="th_sml_price" class="text-center"><strong>Pot. Harga (Rp)</strong></th>
+                        <th name="th_sml_sub_total" class="text-center"><strong>Sub Total (Rp)</strong></th>
+                    </tr>
+                </thead>
+                <tbody>
+                <!-- This part gets complicated with different use cases (additional use cases in extensions of this report):
+                        1. If serial numbers are used and set to print on delivery slip => print lines as is, otherwise group them by overlapping
+                            product + description + uom combinations
+                        2. If any packages are assigned => split products up by package (or non-package) and then apply use case 1 -->
+                    <!-- If has destination packages => create sections of corresponding products -->
+                    <t t-if="o.has_packages" name="has_packages">
+                        <t t-set="packages" t-value="o.move_line_ids.mapped('result_package_id')"/>
+                        <t t-foreach="packages" t-as="package">
+                            <t t-call="stock.stock_report_delivery_package_section_line"/>
+                            <t t-set="package_move_lines" t-value="o.move_line_ids.filtered(lambda l: l.result_package_id == package)"/>
+                            <!-- If printing lots/serial numbers => keep products in original lines -->
+                            <t t-if="has_serial_number">
+                                <tr t-foreach="package_move_lines" t-as="move_line">
+                                    <t t-call="stock.stock_report_delivery_has_serial_move_line"/>
+                                </tr>
+                            </t>
+                            <!-- If not printing lots/serial numbers => merge lines with same product+description+uom -->
+                            <t t-else="">
+                                <t t-set="aggregated_lines" t-value="package_move_lines._get_aggregated_product_quantities()"/>
+                                <t t-call="stock.stock_report_delivery_aggregated_move_lines"/>
+                            </t>
+                        </t>
+                        <!-- Make sure we do another section for package-less products if they exist -->
+                        <t t-set="move_lines" t-value="o.move_line_ids.filtered(lambda l: not l.result_package_id)"/>
+                        <t t-if="move_lines" name="no_package_move_lines">
+                            <t t-call="stock.stock_report_delivery_no_package_section_line" name="no_package_section"/>
+                            <t t-if="has_serial_number">
+                                <tr t-foreach="move_lines" t-as="move_line">
+                                    <t t-call="stock.stock_report_delivery_has_serial_move_line"/>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <t t-set="aggregated_lines" t-value="move_lines._get_aggregated_product_quantities()"/>
+                                <t t-if="aggregated_lines">
+                                    <t t-call="purchase_extends.stock_report_delivery_aggregated_move_lines_inherit"/>
+                                </t>
+                            </t>
+                        </t>
+                    </t>
+                    <!-- No destination packages -->
+                    <t t-else="">
+                        <!-- If printing lots/serial numbers => keep products in original lines -->
+                        <t t-if="has_serial_number">
+                            <tr t-foreach="o.move_line_ids" t-as="move_line">
+                                <t t-call="stock.stock_report_delivery_has_serial_move_line"/>
+                            </tr>
+                        </t>
+                        <!-- If not printing lots/serial numbers => merge lines with same product -->
+                        <t t-else="" name="aggregated_move_lines">
+                            <t t-set="aggregated_lines" t-value="o.move_line_ids._get_aggregated_product_quantities()"/>
+                                <t t-call="stock.stock_report_delivery_aggregated_move_lines"/>
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+            <div style="page-break-inside:avoid">
+                <div id="total" class="row justify-content-end" t-if="o.move_line_ids and o.state=='done'">
+                    <t t-set="aggregated_price_lines" t-value="o.move_line_ids._get_aggregated_product_price()"/>
+                    <div class="col-8">
+                        <table style="font-size:14px;font-family:sans-serif">
+                            <tr>
+                                <td style="min-width:150px"><strong>Ongkos Kirim</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><strong><span t-esc="o.company_id.currency_id.symbol +' '+ '{0:,.2f}'.format(aggregated_price_lines['shipping_cost'])" /></strong></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>Keterangan</strong></td>
+                                <td style="min-width:10px">:</td>
+                                <td><strong><span t-field="o.receiver"/></strong></td>
+                            </tr>
+                            <tr>
+                                <td style="min-width:150px"><strong>No Asset</strong></td>
+                                <td style="min-width:10px">:</td>
+                            </tr>
+                            <tr>
+                                <td>(di isi oleh user)</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">* Barang sudah diterima dan berfungsi dengan baik</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-4">
+                        <table class="table table-sm">
+                            <tr class="border-black">
+                                <td name="td_subtotal_label"><strong>Subtotal</strong></td>
+                                <td class="text-right">
+                                    <span t-esc="o.company_id.currency_id.symbol +' '+ '{0:,.2f}'.format(aggregated_price_lines['sub_total'])" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPN</td>
+                                <td class="text-right">
+                                    <span t-esc="o.company_id.currency_id.symbol +' '+ '{0:,.2f}'.format(aggregated_price_lines['ppn'])" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPH</td>
+                                <td class="text-right">
+                                    <span t-esc="o.company_id.currency_id.symbol +' '+ '{0:,.2f}'.format(aggregated_price_lines['pph'])"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td name="td_taxes_label">PPN 1%</td>
+                                <td class="text-right">
+                                    <span t-esc="o.company_id.currency_id.symbol +' '+ '{0:,.2f}'.format(aggregated_price_lines['ppn_1'])" />
+                                </td>
+                            </tr>
+                            <tr class="border-black o_total">
+                                <td name="td_amount_total_label"><strong>Total</strong></td>
+                                <td class="text-right">
+                                    <span t-esc="o.company_id.currency_id.symbol +' '+ '{0:,.2f}'.format(aggregated_price_lines['total'])" />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+                <table width="100%">
+                    <tr>
+                        <td><center>User,</center></td>
+                        <td><center>IT,</center></td>
+                        <td><center>GA,</center></td>
+                        <td><center>QC MKT,</center></td>
+                        <td><center>Dibuat Oleh,</center></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                        <td><br/></td>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td><br/></td>
+                        <td><br/></td>
+                        <td><br/></td>
+                        <td><br/></td>
+                        <td><br/></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <center>(............................)</center>
+                        </td>
+                        <td>
+                            <center>(............................)</center>
+                        </td>
+                        <td>
+                            <center>(............................)</center>
+                        </td>
+                        <td>
+                            <center>(............................)</center>
+                        </td>
+                        <td>
+                            <center>(............................)</center>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </xpath>
+    </template>
+</odoo>

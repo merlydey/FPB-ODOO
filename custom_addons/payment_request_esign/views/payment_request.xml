@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="docuseal_payment_request_view_form_inherit" model="ir.ui.view">
+            <field name="name">docuseal.payment_request.view.form.inherit</field>
+            <field name="model">payment.request</field>
+            <field name="inherit_id" ref="ary_payment_request.payment_request_form_view"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_register_payment']" position="after">
+                     <button name="action_send_docuseal" type="object" class="oe_highlight" string="DocuSeal"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

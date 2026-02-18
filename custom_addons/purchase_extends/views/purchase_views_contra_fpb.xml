@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+     <record id="purchase_order_contra_fpb_tree" model="ir.ui.view">
+        <field name="name">purchase.order.contra.fpb.tree</field>
+        <field name="model">purchase.order.contra.fpb</field>
+        <field name="arch" type="xml">
+            <tree string="Contra FPB" multi_edit="1" sample="1">
+                <field name="no_contra_fpb" />
+                <field name="fpb_id" />
+                <field name="po_id"/>
+                <field name="note"/>
+                <field name="note"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == '1'"
+                       decoration-success="state == '2'"
+                       decoration-danger="state == '0'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="purchase_order_contra_fpb_form" model="ir.ui.view">
+        <field name="name">purchase.order.contra.fpb.form</field>
+        <field name="model">purchase.order.contra.fpb</field>
+        <field name="arch" type="xml">
+            <form string="Contra FPB">
+            <header>
+                <field name="state" invisible="1"/>
+                <button name="button_confirm" type="object" states="1" string="Confirm" class="oe_highlight" id="bid_confirm"/>
+                <button name="button_cancel" string="Cancel" type="object"/>
+                <field name="state" widget="statusbar" statusbar_visible="1,2" readonly="1"/>
+            </header>
+            <sheet>
+                <div class="oe_title">
+                    <span class="o_form_label">Contra FPB</span>
+                    <h1>
+                        <field name="no_contra_fpb" readonly="1"/>
+                    </h1>
+                </div>
+                <group>
+                    <field name="fpb_id"/>
+                    <field name="po_id"/>
+                </group>
+                <notebook>
+                    <page string="Contra Products" name="contra_products">
+                        <field name="contra_details"
+                                widget="section_and_note_one2many"
+                                mode="tree"
+                                attrs="{'readonly': [('state', 'in', ('0', '2'))]}">
+                            <tree string="Contra FPB Details" editable="bottom" multi_edit="1" sample="1">
+                                <control>
+                                    <create name="add_product_control" string="Add a product"/>
+                                </control>
+                                <field name="po_product_id" invisible="1"/>
+                                <field name="fpb_detail_ids" invisible="1"/>
+                                <field name="contra_product_uom_category_id" invisible="1"/>
+<!--                                <field name="contra_product_id" force_save="1" domain="[('id', 'in', (po_product_id))]"/>-->
+                                <field name="contra_line_id" force_save="1" domain="[('id', 'in', (fpb_detail_ids))]"/>
+                                <field name="contra_product_barcode" force_save="1"/>
+                                <field name="description" force_save="1"/>
+                                <field name="contra_product_qty"/>
+                                <field name="contra_product_uom" string="UoM" groups="uom.group_uom" force_save="1" required="True"/>
+                                <field name="contra_note" widget="section_and_note_text" required="1"/>
+                            </tree>
+                            <form string="Contra FPB Details">
+                                <group>
+                                    <field name="contra_product_uom_category_id" invisible="1"/>
+                                    <field name="contra_product_id" widget="many2one_barcode"/>
+                                    <field name="contra_product_barcode"/>
+                                    <field name="contra_product_qty"/>
+                                    <field name="contra_product_uom" string="UoM" force_save="1"/>
+                                </group>
+                                <group colspan="12">
+                                    <notebook>
+                                        <page string="Notes" name="notes">
+                                            <field name="contra_note"/>
+                                        </page>
+                                    </notebook>
+                                </group>
+                            </form>
+                        </field>
+                    </page>
+                    <page string="Replacement Products" name="adjust_products">
+                        <field name="replace_product_details"
+                                widget="section_and_note_one2many"
+                                mode="tree"
+                                attrs="{'readonly': [('state', 'in', ('0', '2'))]}">>
+                            <tree string="Adjustment FPB Details" editable="bottom" multi_edit="1" sample="1">
+                                <control>
+                                    <create name="add_product_control" string="Add a product"/>
+                                </control>
+                                <field name="po_product_id" invisible="1"/>
+                                <field name="replace_product_uom_category_id" invisible="1"/>
+                                <field name="replace_product_id" force_save="1"/>
+                                <field name="replaced_product_id" force_save="1" domain="[('id', 'in', (po_product_id))]"/>
+                                <field name="replace_product_barcode" force_save="1"/>
+                                <field name="replace_product_qty"/>
+                                <field name="replace_product_uom" string="UoM" groups="uom.group_uom" force_save="1" required="True"/>
+                                <field name="replace_note" widget="section_and_note_text"/>
+                            </tree>
+                            <form string="Adjust FPB Details">
+                                <group>
+                                    <field name="replace_product_uom_category_id" invisible="1"/>
+                                    <field name="replace_product_id" widget="many2one_barcode"/>
+                                    <field name="replace_product_barcode"/>
+                                    <field name="replace_product_qty"/>
+                                    <field name="replace_product_uom" string="UoM" force_save="1"/>
+                                </group>
+                                <group colspan="12">
+                                    <notebook>
+                                        <page string="Notes" name="notes">
+                                            <field name="replace_note"/>
+                                        </page>
+                                    </notebook>
+                                </group>
+                            </form>
+                        </field>
+                    </page>
+                    <page string="Other Information" name="other_information">
+                        <field name="note"/>
+                    </page>
+                </notebook>
+                <group col="2">
+                    <group string="Attachment">
+                        <field name="attachment" widget="image" nolabel="1"/>
+                    </group>
+                </group>
+            </sheet>
+            <div class="oe_chatter">
+                <field name="message_follower_ids"/>
+                <field name="activity_ids"/>
+                <field name="message_ids"/>
+            </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="purchase_contra_fpb" model="ir.actions.act_window">
+        <field name="name">Contra FPB</field>
+        <field name="res_model">purchase.order.contra.fpb</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Contra FPB found. Let's create one!
+            </p>
+        </field>
+    </record>
+</odoo>

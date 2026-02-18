@@ -1,0 +1,44 @@
+<odoo>
+
+    <!-- RULE 1: ADMIN FULL ACCESS -->
+    <record id="category_fpb_rule_admin"
+            model="ir.rule">
+
+        <field name="name">
+            Category FPB Admin Full Access
+        </field>
+
+        <field name="model_id"
+               ref="purchase_extends.model_purchase_order_category_fpb"/>
+
+        <field name="domain_force">
+            [(1,'=',1)]
+        </field>
+
+        <field name="groups"
+               eval="[(4, ref('base.group_system'))]"/>
+
+    </record>
+
+
+    <!-- RULE 2: USER RESTRICTED -->
+    <record id="category_fpb_rule_user"
+            model="ir.rule">
+
+        <field name="name">
+            Category FPB Restriction
+        </field>
+
+        <field name="model_id"
+               ref="purchase_extends.model_purchase_order_category_fpb"/>
+
+        <field name="domain_force">
+            [('id','in',user.fpb_category_ids.ids)]
+        </field>
+
+        <field name="groups"
+               eval="[(4, ref('base.group_user'))]"/>
+
+    </record>
+
+</odoo>

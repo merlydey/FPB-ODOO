@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequences for purchase.order -->
+        <record id="seq_purchase_order_fpb" model="ir.sequence">
+            <field name="name">FPB</field>
+            <field name="code">purchase.order.fpb</field>
+            <field name="prefix">FPB</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="purchase_order_category_fpb_asset" model="purchase.order.category.fpb">
+            <field name="name">ASSET</field>
+            <field name="code_category">3451</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_atk" model="purchase.order.category.fpb">
+            <field name="name">ATK</field>
+            <field name="code_category">1</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_bengkel" model="purchase.order.category.fpb">
+            <field name="name">BENGKEL</field>
+            <field name="code_category">3369</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_cetakan" model="purchase.order.category.fpb">
+            <field name="name">CETAKAN</field>
+            <field name="code_category">3382</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_dapur" model="purchase.order.category.fpb">
+            <field name="name">DAPUR</field>
+            <field name="code_category">2</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_furniture" model="purchase.order.category.fpb">
+            <field name="name">FURNITURE</field>
+            <field name="code_category">6</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_hardware" model="purchase.order.category.fpb">
+            <field name="name">HARDWARE</field>
+            <field name="code_category">3371</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_it" model="purchase.order.category.fpb">
+            <field name="name">IT</field>
+            <field name="code_category">3</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_kebersihan" model="purchase.order.category.fpb">
+            <field name="name">KEBERSIHAN</field>
+            <field name="code_category">3465</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_lain" model="purchase.order.category.fpb">
+            <field name="name">LAIN-LAIN</field>
+            <field name="code_category">3464</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_material" model="purchase.order.category.fpb">
+            <field name="name">MATERIAL</field>
+            <field name="code_category">3455</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_packaging" model="purchase.order.category.fpb">
+            <field name="name">PACKAGING</field>
+            <field name="code_category">3375</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_promosi" model="purchase.order.category.fpb">
+            <field name="name">PROMOSI</field>
+            <field name="code_category">3454</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_safety" model="purchase.order.category.fpb">
+            <field name="name">SAFETY</field>
+            <field name="code_category">3010</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_seragam" model="purchase.order.category.fpb">
+            <field name="name">SERAGAM</field>
+            <field name="code_category">3449</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_service" model="purchase.order.category.fpb">
+            <field name="name">SERVICE</field>
+            <field name="code_category">3349</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_spanduk" model="purchase.order.category.fpb">
+            <field name="name">SPANDUK</field>
+            <field name="code_category">3380</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_sparepart" model="purchase.order.category.fpb">
+            <field name="name">SPAREPART</field>
+            <field name="code_category">3082</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_stampel" model="purchase.order.category.fpb">
+            <field name="name">STAMPEL</field>
+            <field name="code_category">3236</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_software" model="purchase.order.category.fpb">
+            <field name="name">SOFTWARE</field>
+            <field name="code_category">3373</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_bingkisan" model="purchase.order.category.fpb">
+            <field name="name">BINGKISAN</field>
+            <field name="code_category">4</field>
+        </record>
+
+        <record id="purchase_order_category_fpb_obat" model="purchase.order.category.fpb">
+            <field name="name">OBAT</field>
+            <field name="code_category">3227</field>
+        </record>
+
+        <record id="res_partner_category_15" model="res.partner.category">
+            <field name="name">Buyer</field>
+            <field name="color" eval="9"/>
+        </record>
+    </data>
+</odoo>

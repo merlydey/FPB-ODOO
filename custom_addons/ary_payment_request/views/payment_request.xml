@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="payment_request_form_view" model="ir.ui.view">
+            <field name="name">payment.request.form</field>
+            <field name="model">payment.request</field>
+            <field name="arch" type="xml">
+                <form string="Payment Request Form">
+                    <header>
+                        <field name="state" invisible="1"/>
+                        <field name="is_bill" invisible="1"/>
+                        <button name="button_confirm" type="object" states="1" string="Confirm" class="oe_highlight"
+                                id="bid_confirm" groups="ary_payment_request.group_payment_request_user,ary_payment_request.group_payment_request_administrator"/>
+                        <button name="button_cancel" string="Cancel" type="object" states="1,2" groups="ary_payment_request.group_payment_request_user,ary_payment_request.group_payment_request_administrator"/>
+                        <button name="button_approve" string="Approve" type="object" states="2" class="oe_highlight" groups="ary_payment_request.group_payment_request_user_approval,ary_payment_request.group_payment_request_administrator"/>
+                        <button name="action_register_payment"
+                                string="Register Payment"
+                                type="object" class="oe_highlight"
+                                groups="ary_payment_request.group_payment_request_user_approval,ary_payment_request.group_payment_request_administrator"
+                                attrs="{'invisible': [('state', '!=', '3'),('is_bill', '=', True)]}"
+                        />
+                        <field name="state" widget="statusbar" statusbar_visible="0,1,2,3,4,-1" readonly="1"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_account_payment"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-pencil-square-o" groups="ary_payment_request.group_payment_request_user_approval,ary_payment_request.group_payment_request_administrator">
+                                <field name="account_payment_count" widget="statinfo" string="Payment"/>
+                            </button>
+                            <button name="action_view_account_move"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-bars" groups="ary_payment_request.group_payment_request_user_approval,ary_payment_request.group_payment_request_administrator">
+                                <field name="account_move_count" widget="statinfo" string="Journal Entry"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <span class="o_form_label">Purchase Payment Form</span>
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group col="2">
+                            <group>
+                                <field name="payment_request_type" widget="radio" attrs="{'readonly': [('state', '!=', '0')]}"/>
+                                <field name="acc_bank" invisible="1"/>
+                                <field name="date" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}" required="1"/>
+                                <field name="payment_date" string = "Due Date" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}" required="1"/>
+                                <field name="amount_source_document" force_save="1" widget="monetary" attrs="{'readonly': ['|', ('state', '!=', '0'), ('payment_request_type', '=', 'vendor_bill')]}" string="Amount Bill"/>
+                                <field name="remaining_payment" widget="monetary" readonly="1" string="Remaining Payment"/>
+                                <field name="amount" widget="monetary" attrs="{'readonly': ['|', ('state', 'not in', ('0', '1')), ('payment_request_type', '=', 'vendor_bill')]}" string="Payment"/>
+                                <field name="counted" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="purchase_order_number" invisible="1"/>
+<!--                                <field name="source_document_number" attrs="{'readonly': [('state', '!=', '0')]}"/>-->
+<!--                                <field name="picking_ids" widget="many2many_tags" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}"/>-->
+                                <field name="cost_center" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}" required="1"/>
+                                <field name="payment_type" string="Payment Method" widget="radio" options="{'horizontal':true}" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}" required="1"/>
+                                <field name="partner_id" string="Vendor" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}"/>
+                                <field name="vendor_acc_bank_id" widget="many2one" domain="[('id', 'in', (acc_bank))]" context="{'display_bank_name': True}" attrs="{'readonly': [('state', 'not in', ('0', '1'))], 'invisible': [('payment_type', 'in', ('2', '3'))], 'required': [('payment_type', '==', '1')]}"/>
+                                <field name="vendor_account_bank" invisible="1"/>
+                                <field name="vendor_bank_name" invisible="1"/>
+                                <field name="vendor_account_holder_name" invisible="1"/>
+                                <field name="vendor_bank_branch_name" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page id="payment_request_line" string="Payment Items" attrs="{'invisible': [('payment_request_type', '!=', 'vendor_bill')]}">
+                                <field name="payment_request_line" widget="section_and_note_one2many" mode="tree" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}">
+                                    <tree editable="bottom" string="Payment Items">
+                                        <field name="state" invisible="1"/>
+                                        <field name="partner_id" invisible="1"/>
+                                        <control>
+                                            <create name="add_line_control" string="Add a line"/>
+                                        </control>
+                                        <field name="vendor_bill_id" widget="many2one" attrs="{'readonly': [('state', '!=', '0')]}" domain="[('partner_id', '=', partner_id), ('state', '=', 'posted'), ('journal_id.type', '=', 'purchase'), ('payment_state', 'in', ('not_paid', 'partial'))]"/>
+                                        <field name="invoice_date" readonly="1"/>
+                                        <field name="due_date" readonly="1"/>
+                                        <field name="amount_bill" readonly="1" sum="Total Bill" force_save="1"/>
+                                        <field name="payment" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}" sum="Total Payment"/>
+                                        <field name="remaining_payment" readonly="1" force_save="1" sum="Remaining Payment"/>
+                                        <button name="full_payment" type="object" icon="fa-money" string="Full Payment"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                        <group string="Payment For">
+                            <field name="payment_for" nolabel="1" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}"/>
+                        </group>
+                        <group string="Other Information">
+                            <field name="other_information" nolabel="1" attrs="{'readonly': [('state', 'not in', ('0', '1'))]}"/>
+                        </group>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record id="payment_request_tree_view" model="ir.ui.view">
+            <field name="name">payment.request.tree</field>
+            <field name="model">payment.request</field>
+            <field name="arch" type="xml">
+                <tree string="Purchase Request Payment">
+                    <field name="name"/>
+                    <field name="purchase_order_number"/>
+                    <field name="vendor_name"/>
+                    <field name="payment_date"/>
+                    <field name="amount_source_document" widget="monetary"/>
+                    <field name="amount" widget="monetary"/>
+                    <field name="remaining_payment" widget="monetary"/>
+                    <field name="state" widget="badge"
+                           decoration-muted="state == '1'"
+                           decoration-warning="state == '2'"
+                           decoration-danger="state == '0'"
+                           decoration-primary="state == '3'"
+                           decoration-success="state == '4'"
+                    />
+                </tree>
+            </field>
+        </record>
+
+        <record id="payment_request_search_view" model="ir.ui.view">
+            <field name="name">payment.request.search</field>
+            <field name="model">payment.request</field>
+            <field name="arch" type="xml">
+                <search string="Purchase Payment Request">
+                    <field name="name" string="Number"/>
+                    <field name="purchase_order_number" string="Purchase Order"/>
+                    <field name="vendor_name" string="Vendor"/>
+                    <group expand="1" string="Group By">
+                        <filter string="Vendor" name="vendor_name" domain="[]"
+                                context="{'group_by':'vendor_name'}"/>
+                        <filter string="Purchase Order" name="purchase_order_number" domain="[]"
+                                context="{'group_by':'purchase_order_number'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="payment_request_action" model="ir.actions.act_window">
+            <field name="name">Payment Request</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">payment.request</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="payment_request_search_view"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No Payment Request found. Let's create one!
+                </p>
+            </field>
+        </record>
+
+        <!-- This Menu Item Must have a parent -->
+        <menuitem id="payment_request_menu_categ" name="Payment" parent="account.menu_finance_entries" sequence="0"/>
+
+
+        <!-- This Menu Item must have a parent and an action -->
+        <menuitem id="payment_request_categ" name="Payment Request" parent="payment_request_menu_categ"
+                  action="payment_request_action"/>
+
+        <!-- This Menu Item will appear in the Upper bar, That's why It needs NO parent or action -->
+<!--        <menuitem id="payment_request_root" name="Payment Request" sequence="10"/>-->
+    </data>
+</odoo>

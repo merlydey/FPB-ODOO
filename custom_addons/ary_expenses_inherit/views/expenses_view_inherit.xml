@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="expense_sheet_view_form_inherit" model="ir.ui.view">
+            <field name="name">expense.sheet.view.form.inherit</field>
+            <field name="model">hr.expense.sheet</field>
+            <field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_form"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_register_payment']" position="attributes">
+                    <attribute name="invisible">True</attribute>
+                </xpath>
+
+                <xpath expr="//button[@name='action_sheet_move_create']" position="after">
+                     <button name="action_payment_request" type="object" class="oe_highlight o_expense_sheet_pay" attrs="{'invisible': [('state', '!=', 'post')]}" context="{'dont_redirect_to_payments': True}" string="Payment Request" groups="ary_payment_request.group_payment_request_administrator,ary_payment_request.group_payment_request_user"/>
+                </xpath>
+
+                <xpath expr="//button[@name='action_get_attachment_view']" position="after">
+                    <button type="object" name="action_view_payment_request"
+                        class="oe_stat_button"
+                        icon="fa-pencil-square-o" attrs="{'invisible':[('x_request_payment_count', '=', 0)]}" groups="ary_payment_request.group_payment_request_administrator,ary_payment_request.group_payment_request_user,ary_payment_request.group_payment_request_user_readonly">
+                        <field name="x_request_payment_count" widget="statinfo" string="Payment Request"/>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="expense_view_form_inherit" model="ir.ui.view">
+            <field name="name">expense.view.form.inherit</field>
+            <field name="model">hr.expense</field>
+            <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='payment_mode']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//label[@for='payment_mode']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
